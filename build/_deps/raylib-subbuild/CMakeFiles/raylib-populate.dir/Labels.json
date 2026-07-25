@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/94b09001dca59584eefb8d89f1005117/raylib-populate.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/5c0115e05c6d205ae237554f9edad48d/raylib-populate-complete.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-build.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-configure.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-download.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-install.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-mkdir.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-patch.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-test.rule"
+		},
+		{
+			"file" : "D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"raylib-populate"
+		],
+		"name" : "raylib-populate"
+	}
+}

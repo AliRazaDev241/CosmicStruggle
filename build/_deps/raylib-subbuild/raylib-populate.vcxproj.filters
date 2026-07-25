@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-mkdir.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-download.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-update.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-patch.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-configure.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-build.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-install.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\f1d197d93a81aaeb533e6257c706498c\raylib-populate-test.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\5c0115e05c6d205ae237554f9edad48d\raylib-populate-complete.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\94b09001dca59584eefb8d89f1005117\raylib-populate.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="D:\Projects\CosmicStruggle\build\_deps\raylib-subbuild\CMakeFiles\raylib-populate" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{F33D7F26-09B2-3EA1-8492-57F7C39057F4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+# Target labels
+ raylib-populate
+# Source files and their labels
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/94b09001dca59584eefb8d89f1005117/raylib-populate.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/5c0115e05c6d205ae237554f9edad48d/raylib-populate-complete.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-build.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-configure.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-download.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-install.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-mkdir.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-patch.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-test.rule
+D:/Projects/CosmicStruggle/build/_deps/raylib-subbuild/CMakeFiles/f1d197d93a81aaeb533e6257c706498c/raylib-populate-update.rule

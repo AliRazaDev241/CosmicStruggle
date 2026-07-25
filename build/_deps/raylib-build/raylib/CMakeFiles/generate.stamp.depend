@@ -1,0 +1,19 @@
+# CMake generation dependency list for this directory.
+C:/Program Files/CMake/share/cmake-4.4/Modules/CPack.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/CPackComponent.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindOpenGL.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindPackageHandleStandardArgs.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindPackageMessage.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/GNUInstallDirs.cmake
+C:/Program Files/CMake/share/cmake-4.4/Templates/CPackConfig.cmake.in
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/CompileDefinitions.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/GlfwImport.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/InstallConfigurations.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/JoinPaths.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/LibraryConfigurations.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/LibraryPathToLinkerFlags.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/PackConfigurations.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/PopulateConfigVariablesLocally.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/cmake/raylib-config-version.cmake
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/raylib.pc.in
+D:/Projects/CosmicStruggle/build/_deps/raylib-src/src/CMakeLists.txt
