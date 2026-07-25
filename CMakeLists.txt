@@ -22,7 +22,14 @@ FetchContent_MakeAvailable(raylib)
 include_directories(${CMAKE_SOURCE_DIR}/lib)
 
 # Define the executable target
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME}
+    src/main.cpp
+    src/entities/Player.cpp
+    src/entities/Projectile.cpp
+    src/entities/Enemy.cpp
+    src/behaviors/ChaseBehavior.cpp
+    src/platform/MouseKeyboardInput.cpp
+)
 
 # Link libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)

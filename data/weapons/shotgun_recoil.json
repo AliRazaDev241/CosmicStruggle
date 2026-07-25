@@ -1,0 +1,7 @@
+{
+  "id": "shotgun_recoil",
+  "recoilForce": 10.0,
+  "fireSpinKick": 1.5,
+  "projectileId": "",
+  "soundFile": "assets/audio/sfx/shotgun.wav"
+}

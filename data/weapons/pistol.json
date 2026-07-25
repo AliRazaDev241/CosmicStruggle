@@ -1,0 +1,7 @@
+{
+  "id": "pistol",
+  "recoilForce": 5.0,
+  "fireSpinKick": 0.85,
+  "projectileId": "pistol_bullet",
+  "soundFile": "assets/audio/sfx/revolver.wav"
+}

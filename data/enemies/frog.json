@@ -1,0 +1,11 @@
+{
+  "id": "frog",
+  "health": 1,
+  "speed": 2.0,
+  "drawSize": 128.0,
+  "hitRadius": 40,
+  "contactRadius": 32,
+  "contactDamage": 1,
+  "rotationSpeed": 0.5,
+  "movementBehavior": "chase"
+}
