@@ -82,10 +82,11 @@ void GameplayScene::ResetGame() {
     player->position     = { (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f };
     player->velocity     = { 0.0f, 0.0f };
     player->rotationAngle = 0.0f;
-    alpha     = 0.0f;
-    isDead    = false;
-    hasWon    = false;
-    isPaused  = false;
+    alpha      = 0.0f;
+    isBriefing = true;
+    isDead     = false;
+    hasWon     = false;
+    isPaused   = false;
     projectiles.clear();
     player->weapon.Reset();
     StopSound(deathSound);
@@ -105,6 +106,14 @@ SceneType GameplayScene::Update(float dt, const IInputProvider& input) {
     float simDt    = dt;
     float tickSpeed = 1.0f;
 #endif
+
+    // Briefing window overlay intercepts all gameplay updates
+    if (isBriefing) {
+        if (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            isBriefing = false;
+        }
+        return SceneType::None; // pause simulation while briefing is open
+    }
 
     // Pause.
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -226,6 +235,28 @@ void GameplayScene::Draw() {
         DrawText("You Died",         SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 80,  100, fadedRed);
         DrawText("Git Gud",          SCREEN_WIDTH / 2 - 60,  SCREEN_HEIGHT / 2 + 80,  35,  fadedRed);
         DrawText("Press R to Retry", SCREEN_WIDTH / 2 - 105, SCREEN_HEIGHT / 2 + 180, 25,  fadedRed);
+    }
+
+    // Mission Briefing overlay (on top of gameplay, but below pause).
+    if (isBriefing) {
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.85f));
+        DrawText("MISSION BRIEFING", SCREEN_WIDTH / 2 - 180, SCREEN_HEIGHT / 2 - 120, 40, LIGHTGRAY);
+        
+        int yPos = SCREEN_HEIGHT / 2 - 30;
+        for (const auto& desc : gameMode->GetObjectiveDescriptions()) {
+            DrawText(desc.c_str(), SCREEN_WIDTH / 2 - MeasureText(desc.c_str(), 30) / 2, yPos, 30, WHITE);
+            yPos += 40;
+        }
+
+        DrawText("Press SPACE to begin", SCREEN_WIDTH / 2 - 145, SCREEN_HEIGHT / 2 + 100, 25, Fade(LIGHTGRAY, 0.7f));
+    } else if (!gameMode->IsWon() && !gameMode->IsGameOver()) {
+        // Live objective tracker (shown only when playing).
+        int yPos = 20;
+        for (const auto& status : gameMode->GetObjectiveStatuses()) {
+            int textWidth = MeasureText(status.c_str(), 24);
+            DrawText(status.c_str(), SCREEN_WIDTH - textWidth - 20, yPos, 24, Fade(WHITE, 0.6f));
+            yPos += 30;
+        }
     }
 
     // Pause overlay (on top of everything).

@@ -7,6 +7,7 @@ public:
     explicit KillCountObjective(int killTarget);
     void        Update(float dt, int killsDelta) override;
     bool        IsComplete() const override;
+    std::string GetDescription() const override;
     std::string GetStatusText() const override;
     void        Reset() override;
 private:

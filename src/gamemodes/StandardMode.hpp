@@ -28,6 +28,9 @@ public:
     bool IsWon()      const override;
     void Reset() override;
 
+    std::vector<std::string> GetObjectiveDescriptions() const override;
+    std::vector<std::string> GetObjectiveStatuses() const override;
+
     // How many enemies have been killed total this run (for the kill-count HUD).
     int GetKillCount() const { return killCount; }
 

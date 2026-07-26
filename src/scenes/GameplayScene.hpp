@@ -58,6 +58,7 @@ private:
 
     // Scene state.
     PauseOverlay pauseOverlay;
+    bool  isBriefing       = true;  // true on start until dismissed
     bool  isPaused         = false;
     bool  isDead           = false; // true once game-over sound has been triggered
     bool  hasWon           = false; // true once win has been detected

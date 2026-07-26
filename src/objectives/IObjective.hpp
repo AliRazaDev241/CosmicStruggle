@@ -16,6 +16,9 @@ public:
     // Optional failure state (e.g. "kill fewer than N"). Default: never fails.
     virtual bool IsFailed() const { return false; }
 
+    // Full description for the briefing screen (e.g. "Kill 10 enemies").
+    virtual std::string GetDescription() const = 0;
+
     // Short display string shown on HUD (e.g. "Kills: 3 / 10" or "Survive: 12.5s").
     virtual std::string GetStatusText() const = 0;
 

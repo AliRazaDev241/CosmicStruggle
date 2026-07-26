@@ -13,6 +13,12 @@ bool SurviveTimeObjective::IsComplete() const {
     return elapsed >= targetSeconds;
 }
 
+std::string SurviveTimeObjective::GetDescription() const {
+    char buf[64];
+    snprintf(buf, sizeof(buf), "Survive for %.0f seconds.", targetSeconds);
+    return std::string(buf);
+}
+
 std::string SurviveTimeObjective::GetStatusText() const {
     float remaining = targetSeconds - elapsed;
     if (remaining < 0.0f) remaining = 0.0f;

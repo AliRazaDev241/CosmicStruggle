@@ -137,17 +137,25 @@ void StandardMode::Draw() const {
             enemy.Draw(enemy.rotationAngle);
         }
     }
-
-    // HUD — objective status (top-left, below FPS counter if enabled).
-    int yPos = 15;
-    for (const auto& obj : objectives) {
-        std::string text = obj->GetStatusText();
-        DrawText(text.c_str(), 15, yPos, 22, WHITE);
-        yPos += 28;
-    }
 }
 
 // ---- Accessors ----
+
+std::vector<std::string> StandardMode::GetObjectiveDescriptions() const {
+    std::vector<std::string> result;
+    for (const auto& obj : objectives) {
+        result.push_back(obj->GetDescription());
+    }
+    return result;
+}
+
+std::vector<std::string> StandardMode::GetObjectiveStatuses() const {
+    std::vector<std::string> result;
+    for (const auto& obj : objectives) {
+        result.push_back(obj->GetStatusText());
+    }
+    return result;
+}
 
 bool StandardMode::IsGameOver() const { return gameOver; }
 bool StandardMode::IsWon()      const { return won; }

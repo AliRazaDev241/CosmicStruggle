@@ -28,6 +28,10 @@ public:
     virtual bool IsGameOver() const = 0;
     virtual bool IsWon()      const = 0;
 
+    // Objectives access for UI
+    virtual std::vector<std::string> GetObjectiveDescriptions() const = 0;
+    virtual std::vector<std::string> GetObjectiveStatuses() const = 0;
+
     // Reset to initial state. Called when the player presses R to retry.
     virtual void Reset() = 0;
 };

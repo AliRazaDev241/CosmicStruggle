@@ -12,6 +12,10 @@ bool KillCountObjective::IsComplete() const {
     return kills >= target;
 }
 
+std::string KillCountObjective::GetDescription() const {
+    return "Kill " + std::to_string(target) + " enemies.";
+}
+
 std::string KillCountObjective::GetStatusText() const {
     return "Kills: " + std::to_string(kills) + " / " + std::to_string(target);
 }
