@@ -7,11 +7,13 @@
 #include "data/WeaponDef.hpp"
 #include "data/ProjectileDef.hpp"
 #include "data/EnemyDef.hpp"
+#include "data/AnimationClip.hpp"
 #include "entities/Player.hpp"
 #include "entities/Projectile.hpp"
 #include "entities/Enemy.hpp"
 #include "behaviors/ChaseBehavior.hpp"
 #include "systems/CollisionSystem.hpp"
+#include "audio/AudioManager.hpp"
 
 #include <fstream>
 #include <vector>
@@ -23,46 +25,64 @@
 using json = nlohmann::json;
 using namespace GameConstants;
 
-// ---- JSON loaders (Phase 3 DataRegistry will own this; Phase 1 keeps it here) ----
+// ---- JSON helpers ----
+
+// Parses an "animations" JSON object into a map of AnimationClips.
+static std::unordered_map<std::string, AnimationClip> ParseAnimations(const json& j) {
+    std::unordered_map<std::string, AnimationClip> clips;
+    if (!j.contains("animations")) return clips;
+    for (auto& [key, val] : j["animations"].items()) {
+        AnimationClip clip;
+        clip.folder               = val["folder"].get<std::string>();
+        clip.frameCount           = val["frameCount"].get<int>();
+        clip.frameDurationSeconds = val["frameDurationSeconds"].get<float>();
+        clip.loop                 = val["loop"].get<bool>();
+        clips[key]                = clip;
+    }
+    return clips;
+}
 
 static WeaponDef LoadWeaponDef(const std::string& path) {
     std::ifstream f(path);
     json j = json::parse(f);
-    return WeaponDef{
-        j["id"].get<std::string>(),
-        j["recoilForce"].get<float>(),
-        j["fireSpinKick"].get<float>(),
-        j["projectileId"].get<std::string>(),
-        j["soundFile"].get<std::string>()
-    };
+    WeaponDef def;
+    def.id            = j["id"].get<std::string>();
+    def.recoilForce   = j["recoilForce"].get<float>();
+    def.fireSpinKick  = j["fireSpinKick"].get<float>();
+    def.projectileId  = j["projectileId"].get<std::string>();
+    def.soundFile     = j["soundFile"].get<std::string>();
+    def.animations    = ParseAnimations(j);
+    return def;
 }
 
 static ProjectileDef LoadProjectileDef(const std::string& path) {
     std::ifstream f(path);
     json j = json::parse(f);
-    return ProjectileDef{
-        j["id"].get<std::string>(),
-        j["speed"].get<float>(),
-        j["drawScale"].get<float>(),
-        j["hitRadius"].get<float>(),
-        j["destructible"].get<bool>()
-    };
+    ProjectileDef def;
+    def.id           = j["id"].get<std::string>();
+    def.speed        = j["speed"].get<float>();
+    def.drawScale    = j["drawScale"].get<float>();
+    def.hitRadius    = j["hitRadius"].get<float>();
+    def.destructible = j["destructible"].get<bool>();
+    def.damage       = j.value("damage", 1); // default 1 if field absent (safe fallback)
+    return def;
 }
 
 static EnemyDef LoadEnemyDef(const std::string& path) {
     std::ifstream f(path);
     json j = json::parse(f);
-    return EnemyDef{
-        j["id"].get<std::string>(),
-        j["health"].get<int>(),
-        j["speed"].get<float>(),
-        j["drawSize"].get<float>(),
-        j["hitRadius"].get<float>(),
-        j["contactRadius"].get<float>(),
-        j["contactDamage"].get<int>(),
-        j["rotationSpeed"].get<float>(),
-        j["movementBehavior"].get<std::string>()
-    };
+    EnemyDef def;
+    def.id               = j["id"].get<std::string>();
+    def.health           = j["health"].get<int>();
+    def.speed            = j["speed"].get<float>();
+    def.drawSize         = j["drawSize"].get<float>();
+    def.hitRadius        = j["hitRadius"].get<float>();
+    def.contactRadius    = j["contactRadius"].get<float>();
+    def.contactDamage    = j["contactDamage"].get<int>();
+    def.rotationSpeed    = j["rotationSpeed"].get<float>();
+    def.movementBehavior = j["movementBehavior"].get<std::string>();
+    def.animations       = ParseAnimations(j);
+    return def;
 }
 
 // Angle from 'from' to 'to', in degrees. Ports legacy angleToMouseCalculator.
@@ -76,9 +96,9 @@ static Vector2 GenerateOffScreenPosition() {
     srand((unsigned int)time(0));
     int side = rand() % 3;
     switch (side) {
-        case 0: return { -50.0f,                        (float)(rand() % SCREEN_HEIGHT) };
-        case 1: return { (float)(SCREEN_WIDTH + 50),    (float)(rand() % SCREEN_HEIGHT) };
-        case 2: return { (float)(rand() % SCREEN_WIDTH), -50.0f                         };
+        case 0: return { -50.0f,                         (float)(rand() % SCREEN_HEIGHT) };
+        case 1: return { (float)(SCREEN_WIDTH + 50),     (float)(rand() % SCREEN_HEIGHT) };
+        case 2: return { (float)(rand() % SCREEN_WIDTH),  -50.0f                         };
     }
     return { -50.0f, 0.0f };
 }
@@ -103,66 +123,75 @@ int main(void) {
     Sound enemyDeathSnd  = LoadSound("assets/audio/sfx/enemyDeath.wav");  SetSoundVolume(enemyDeathSnd,  0.4f);
     Sound playerDeathSnd = LoadSound("assets/audio/sfx/playerDeath.wav"); SetSoundVolume(playerDeathSnd, 0.8f);
 
-    // --- Textures ---
+    // Background texture (world/background asset loading deferred to Phase 3 — kept here
+    // only because it's an existing unconditional load, not a new feature).
     Texture2D backgroundTex = LoadTexture("assets/art/background.png");
-    Texture2D playerTex     = LoadTexture("assets/art/player/midPlayer.png");
-    Texture2D revolverTex   = LoadTexture("assets/art/weapons/pistol.png");
-    Texture2D shotgunTex    = LoadTexture("assets/art/weapons/shotgun.png");
-    Texture2D bulletTex     = LoadTexture("assets/art/projectiles/pistol_bullet.png");
-    Texture2D frogTex       = LoadTexture("assets/art/enemies/frog/frog_idle.png");
-    Texture2D blobTex       = LoadTexture("assets/art/enemies/frog/blob_idle.png");
 
-    // --- Load defs from JSON (Phase 3 DataRegistry will centralise this) ---
-    WeaponDef    pistolDef  = LoadWeaponDef("data/weapons/pistol.json");
-    WeaponDef    shotgunDef = LoadWeaponDef("data/weapons/shotgun_recoil.json");
-    ProjectileDef bulletDef = LoadProjectileDef("data/projectiles/pistol_bullet.json");
-    EnemyDef      frogDef   = LoadEnemyDef("data/enemies/frog.json");
+    // Bullet texture (Projectile still uses a direct texture — Animator is for entities only)
+    Texture2D bulletTex = LoadTexture("assets/art/projectiles/pistol_bullet.png");
+
+    // --- Load defs from JSON ---
+    WeaponDef    pistolDef   = LoadWeaponDef("data/weapons/pistol.json");
+    WeaponDef    shotgunDef  = LoadWeaponDef("data/weapons/shotgun_recoil.json");
+    ProjectileDef bulletDef  = LoadProjectileDef("data/projectiles/pistol_bullet.json");
+    EnemyDef      frogDef    = LoadEnemyDef("data/enemies/frog.json");
+    EnemyDef      blobDef    = LoadEnemyDef("data/enemies/blob.json");
 
     // --- Game objects ---
     MouseKeyboardInput input;
     ChaseBehavior      chaseBehavior;
 
-    Player player({ (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f });
+    Player player({ (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f },
+                  pistolDef);
 
-    Texture2D enemyTexPool[2] = { frogTex, blobTex };
-    Enemy enemy(frogDef, frogTex, { 50.0f, 50.0f }, &chaseBehavior);
+    // Two enemy instances — each owns its own Animator seeded from its def.
+    // Only one is active at a time (activeEnemy pointer); Respawn() is the only
+    // valid path to re-enable an enemy — see Enemy.hpp for the rationale.
+    Enemy  frogEnemy(frogDef, { 50.0f, 50.0f }, &chaseBehavior);
+    Enemy  blobEnemy(blobDef, { 50.0f, 50.0f }, &chaseBehavior);
+    Enemy* activeEnemy = nullptr;
 
     std::vector<Projectile> projectiles;
-    bool revolverShot    = false; // sticky after first left-click — matches legacy L55/L159/L194
-    bool isShotgunActive = false; // which weapon sprite to show
-    bool gameOver        = false;
-    bool isDead          = false;
-    float alpha          = 0.0f;
-    const float fadeSpeed = 3.0f; // matches legacy L97
-    float enemyRotAngle  = 0.0f;
-    int killCount        = 0;
+    bool  revolverShot    = false; // sticky after first left-click — matches legacy L55/L159/L194
+    bool  gameOver        = false;
+    bool  isDead          = false;
+    float alpha           = 0.0f;
+    const float fadeSpeed = 3.0f;  // matches legacy L97
+    float enemyRotAngle   = 0.0f;
+    int   killCount       = 0;
 
     Color darkRed = { 149,   9,   9, 255 };
-
     Color black   = {   0,   0,   0, 255 };
 
     // ---- Game loop ----
     while (!WindowShouldClose()) {
 
+        float dt = GetFrameTime();
+
         // -- Restart (legacy L118-130) --
-        // NOTE: projectiles, revolverShot, isShotgunActive, spinningLeft intentionally NOT reset
+        // NOTE: projectiles, revolverShot intentionally NOT reset (matches legacy)
         if (gameOver && IsKeyPressed(KEY_R)) {
             gameOver             = false;
             isDead               = false;
-            enemy.isAlive        = false;
             killCount            = 0;
             player.position      = { (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f };
             player.velocity      = { 0.0f, 0.0f };
             player.rotationAngle = 0.0f;
             alpha                = 0.0f;
             StopSound(deathSound);
+            // Kill both enemy instances cleanly (no Respawn — they're going dead, not alive)
+            frogEnemy.isAlive = false;
+            blobEnemy.isAlive = false;
+            activeEnemy       = nullptr;
+            // Reset weapon animator to idle so a mid-fire clip doesn't resume after restart
+            player.weapon.Reset();
         }
 
         // -- Enemy spawn (legacy L133-152) --
-        if (!enemy.isAlive) {
-            enemy.position = GenerateOffScreenPosition();
-            enemy.texture  = enemyTexPool[rand() % 2];
-            enemy.isAlive  = true;
+        // Use Respawn() — never set isAlive directly — so the Animator always resets to idle.
+        if (activeEnemy == nullptr || !activeEnemy->isAlive) {
+            activeEnemy = (rand() % 2 == 0) ? &frogEnemy : &blobEnemy;
+            activeEnemy->Respawn(GenerateOffScreenPosition());
         }
 
         // -- Input / fire (only when !gameOver — legacy L155-224) --
@@ -171,32 +200,31 @@ int main(void) {
             float   angleToMouse = AngleToPoint(player.position, aimPos);
 
             if (input.IsPrimaryFirePressed()) {
-                isShotgunActive = false;
-                revolverShot    = true;
+                revolverShot = true;
                 // Spawn bullet at player+10,+10 — matches legacy L162
                 projectiles.emplace_back(
                     Vector2{ player.position.x + 10.0f, player.position.y + 10.0f },
                     angleToMouse,
                     bulletDef
                 );
+                // ApplyRecoil internally calls weapon.Fire() to trigger the fire animation
                 player.ApplyRecoil(aimPos, pistolDef.recoilForce, pistolDef.fireSpinKick);
-                PlaySound(revolverSound);
+                AudioManager::PlayVariant(revolverSound);
             }
 
             if (input.IsSecondaryFirePressed()) {
-                isShotgunActive = true;
-                // Recoil + sound only, no bullet — matches legacy L198-222
+                // Recoil + sound only — no projectile, no Weapon class yet for shotgun (Phase 1)
                 player.ApplyRecoil(aimPos, shotgunDef.recoilForce, shotgunDef.fireSpinKick);
-                PlaySound(shotgunSound);
+                AudioManager::PlayVariant(shotgunSound);
             }
         }
 
-        // -- Idle spin ALWAYS runs (even during game over — legacy L226-232 outside all guards) --
+        // -- Idle spin ALWAYS runs (legacy L226-232) --
         player.UpdateSpin();
 
-        // -- Enemy update ALWAYS runs if alive (legacy L237-239 outside gameOver guard) --
-        if (enemy.isAlive) {
-            enemy.Update(player.position);
+        // -- Enemy update ALWAYS runs if alive (legacy L237-239) --
+        if (activeEnemy && activeEnemy->isAlive) {
+            activeEnemy->Update(player.position, dt);
         }
 
         // ---- Draw ----
@@ -213,7 +241,7 @@ int main(void) {
             std::string killCountText = "Kills: " + std::to_string(killCount);
             DrawText(killCountText.c_str(), SCREEN_WIDTH - 200, 50, 35, WHITE);
 
-            // Death screen overlay (legacy L252-258) — alpha fades in at +3/frame
+            // Death screen overlay (legacy L252-258)
             if (gameOver) {
                 alpha += fadeSpeed;
                 if (alpha > 255.0f) alpha = 255.0f;
@@ -223,11 +251,10 @@ int main(void) {
                 DrawText("You Died",          SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 80,  100, fadedRed);
                 DrawText("Git Gud",           SCREEN_WIDTH / 2 - 60,  SCREEN_HEIGHT / 2 + 80,  35,  fadedRed);
                 DrawText("Press R to Retry",  SCREEN_WIDTH / 2 - 105, SCREEN_HEIGHT / 2 + 180, 25,  fadedRed);
-                DrawText(killCountText.c_str(), SCREEN_WIDTH - 200,    50,                      35,  fadedRed);
+                DrawText(killCountText.c_str(), SCREEN_WIDTH - 200,   50,                       35,  fadedRed);
             }
 
             // Projectile loop (legacy L261-283)
-            // Only processed when revolverShot && !gameOver — matches legacy L264
             for (int i = (int)projectiles.size() - 1; i >= 0; i--) {
                 Projectile& proj = projectiles[i];
 
@@ -235,14 +262,17 @@ int main(void) {
                     proj.Draw(bulletTex);
                     proj.Update();
 
-                    // Bullet-enemy collision: bullet radius=8, enemy hitRadius=64 (legacy L267)
-                    if (enemy.isAlive &&
+                    if (activeEnemy && activeEnemy->isAlive &&
                         CollisionSystem::CheckCircles(proj.position, bulletDef.hitRadius,
-                                                      enemy.position, frogDef.hitRadius)) {
+                                                      activeEnemy->position, activeEnemy->def.hitRadius)) {
                         projectiles.erase(projectiles.begin() + i);
-                        killCount++;
-                        enemy.isAlive = false;
-                        PlaySound(enemyDeathSnd);
+                        activeEnemy->currentHealth -= bulletDef.damage;
+                        if (activeEnemy->currentHealth <= 0) {
+                            killCount++;
+                            activeEnemy->isAlive = false; // health depleted — kill
+                            activeEnemy          = nullptr;
+                            AudioManager::PlayVariant(enemyDeathSnd);
+                        }
                         continue;
                     }
                 } else if (!proj.isAlive) {
@@ -252,38 +282,37 @@ int main(void) {
 
             // -- Player, enemy, physics, death check (legacy L285-364, only when !gameOver) --
             if (!gameOver) {
-                // Draw enemy before incrementing its rotation (legacy L288 then L321)
-                if (enemy.isAlive) {
-                    enemy.Draw(enemyRotAngle);
+                if (activeEnemy && activeEnemy->isAlive) {
+                    activeEnemy->Draw(enemyRotAngle);
                 }
-                enemyRotAngle += frogDef.rotationSpeed; // increments even if enemy dead — matches legacy L321
+                // Rotation increments even if enemy dead — matches legacy L321
+                if (activeEnemy) {
+                    enemyRotAngle += activeEnemy->def.rotationSpeed;
+                } else {
+                    // Fallback: keep ticking so rotation isn't frozen when switching enemies
+                    enemyRotAngle += frogDef.rotationSpeed;
+                }
 
                 Vector2 aimPos       = input.GetAimPosition();
                 float   angleToMouse = AngleToPoint(player.position, aimPos);
 
-                player.Draw(playerTex, revolverTex, shotgunTex, angleToMouse, isShotgunActive);
+                player.Draw(angleToMouse);
+                player.Update(dt, 1.0f);
 
-                // Gravity + position integration (legacy L300-302, inside !gameOver block)
-                player.Update(1.0f);
-
-                // Music loop via poll — matches legacy L304-306 (NOT a loop flag)
+                // Music loop via poll — matches legacy L304-306
                 if (!IsSoundPlaying(bgMusic)) {
                     PlaySound(bgMusic);
                 }
 
-                // Kill border is intentionally not drawn — death boundary is invisible in the final game.
-
                 // Death checks (legacy L353-362)
-                // kill-box: exact isDeadChecker conditions (playerX+PLAYER_SIZE > screenWidth etc.)
-                bool borderDeath  = player.IsDead();
-                // player-enemy: player radius=PLAYER_HIT_RADIUS=15, enemy contactRadius=32
-                bool enemyContact = enemy.isAlive &&
+                bool borderDeath = player.IsDead();
+                bool enemyContact = activeEnemy && activeEnemy->isAlive &&
                     CollisionSystem::CheckCircles(player.position, PLAYER_HIT_RADIUS,
-                                                  enemy.position,  frogDef.contactRadius);
+                                                  activeEnemy->position, activeEnemy->def.contactRadius);
 
                 if (borderDeath || enemyContact) {
                     if (enemyContact) {
-                        PlaySound(playerDeathSnd); // only on enemy contact; border death is silent
+                        PlaySound(playerDeathSnd);
                     }
                     gameOver = true;
                 } else {
@@ -291,7 +320,7 @@ int main(void) {
                 }
 
             } else if (!isDead) {
-                // First frame of death (legacy L310-313): stop music, play death sound
+                // First frame of death (legacy L310-313)
                 isDead = true;
                 StopSound(bgMusic);
                 PlaySound(deathSound);
@@ -300,14 +329,9 @@ int main(void) {
         EndDrawing();
     }
 
-    // ---- Unload (legacy L376-391) ----
+    // ---- Unload ----
     UnloadTexture(backgroundTex);
-    UnloadTexture(playerTex);
-    UnloadTexture(revolverTex);
-    UnloadTexture(shotgunTex);
     UnloadTexture(bulletTex);
-    UnloadTexture(frogTex);
-    UnloadTexture(blobTex);
 
     UnloadSound(bgMusic);
     UnloadSound(revolverSound);

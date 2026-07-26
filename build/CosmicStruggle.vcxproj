@@ -372,7 +372,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Player.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Projectile.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Enemy.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Weapon.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\Animator.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\platform\MouseKeyboardInput.cpp" />
   </ItemGroup>
   <ItemGroup />

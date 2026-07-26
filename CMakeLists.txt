@@ -27,7 +27,10 @@ add_executable(${PROJECT_NAME}
     src/entities/Player.cpp
     src/entities/Projectile.cpp
     src/entities/Enemy.cpp
+    src/entities/Weapon.cpp
     src/behaviors/ChaseBehavior.cpp
+    src/systems/Animator.cpp
+    src/audio/AudioManager.cpp
     src/platform/MouseKeyboardInput.cpp
 )
 

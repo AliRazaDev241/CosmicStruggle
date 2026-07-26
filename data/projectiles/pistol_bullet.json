@@ -3,5 +3,6 @@
   "speed": 10,
   "drawScale": 3.8,
   "hitRadius": 8,
-  "destructible": false
+  "destructible": false,
+  "damage": 1
 }

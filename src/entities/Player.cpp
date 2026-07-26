@@ -5,12 +5,23 @@
 
 using namespace GameConstants;
 
-Player::Player(Vector2 startPos)
+Player::Player(Vector2 startPos, const WeaponDef& weaponDef)
     : position(startPos)
     , velocity({ 0.0f, 0.0f })
     , rotationAngle(0.0f)
     , spinningLeft(true)   // matches legacy L50: bool spinningLeft = true
-{}
+    , weapon(weaponDef)
+{
+    // Player body: 1-frame idle clip.
+    // folder follows §4a convention; the placeholder script / real art goes here.
+    // frameCount=1 → static sprite via the uniform Animator code path (per §4a).
+    AnimationClip idleClip;
+    idleClip.folder               = "assets/art/player/idle";
+    idleClip.frameCount           = 1;
+    idleClip.frameDurationSeconds = 1.0f;
+    idleClip.loop                 = true;
+    playerAnimator.SetState("idle", idleClip);
+}
 
 // ---- Always-active spin (legacy L226-232, outside any gameOver guard) ----
 
@@ -23,20 +34,24 @@ void Player::UpdateSpin() {
     if (rotationAngle >= 360.0f) rotationAngle -= 360.0f;
 }
 
-// ---- Physics update (legacy L300-302, inside !gameOver draw block) ----
+// ---- Physics update + animator advance ----
 
-void Player::Update(float difficultyMultiplier) {
+void Player::Update(float dt, float difficultyMultiplier) {
+    // Physics (frame-rate locked at 60 fps — matches legacy L300-302)
     velocity.y += BASE_GRAVITY * difficultyMultiplier;
     position.x += velocity.x;
     position.y += velocity.y;
+
+    // Advance animators
+    playerAnimator.Update(dt);
+    weapon.Update(dt);
 }
 
 // ---- Recoil on fire (legacy L167-191) ----
 
 void Player::ApplyRecoil(Vector2 aimPos, float recoilForce, float fireSpinKick) {
-    // Safe-box: if aim lands within margin band of any screen edge, push effective
-    // aim point further outside that edge so outward recoil is always achievable
-    // (PRD §4 edge-assist). Margin stored in GameConstants::SAFE_BOX_MARGIN.
+    // Safe-box: push effective aim outside the margin band so outward recoil is
+    // always achievable when near an edge (PRD §4 edge-assist).
     Vector2 effectiveAim = aimPos;
     if (effectiveAim.x < SAFE_BOX_MARGIN)
         effectiveAim.x = -SAFE_BOX_MARGIN;
@@ -47,72 +62,47 @@ void Player::ApplyRecoil(Vector2 aimPos, float recoilForce, float fireSpinKick) 
     if (effectiveAim.y > (float)SCREEN_HEIGHT - SAFE_BOX_MARGIN)
         effectiveAim.y = (float)SCREEN_HEIGHT + SAFE_BOX_MARGIN;
 
-    // Recoil direction: player position minus effective aim (away from click).
-    // Integer truncation replicates legacy L167-168:
-    //   int positionVectorX = playerX - GetMouseX();
-    int dx = (int)position.x - (int)effectiveAim.x;
-    int dy = (int)position.y - (int)effectiveAim.y;
+    // Recoil direction: player position minus effective aim.
+    // Integer truncation replicates legacy L167-168.
+    int   dx        = (int)position.x - (int)effectiveAim.x;
+    int   dy        = (int)position.y - (int)effectiveAim.y;
     float magnitude = sqrtf((float)(dx * dx + dy * dy));
     if (magnitude > 0.0f) {
         velocity.x += (dx / magnitude) * recoilForce;
         velocity.y += (dy / magnitude) * recoilForce;
     }
 
-    // Spin direction: legacy L184 spinningDirectionChecker compares GetMouseX() > int(playerX).
-    // spinningLeft = true → counter-clockwise (subtract angle).
+    // Spin direction (legacy L184)
     spinningLeft = (effectiveAim.x > position.x);
     if (spinningLeft)
         rotationAngle -= fireSpinKick;
     else
         rotationAngle += fireSpinKick;
+
+    // Trigger weapon fire animation
+    weapon.Fire();
 }
 
 // ---- Kill-box death check (legacy isDeadChecker L421-432) ----
 
 bool Player::IsDead() const {
-    // Triggers the instant playerX + PLAYER_SIZE crosses a screen edge —
-    // NOT once fully off-screen. Exact match of legacy conditions.
     return (position.x + PLAYER_SIZE > (float)SCREEN_WIDTH  ||
             position.x + PLAYER_SIZE < 0.0f                  ||
             position.y + PLAYER_SIZE > (float)SCREEN_HEIGHT  ||
             position.y + PLAYER_SIZE < 0.0f);
 }
 
-// ---- Draw (legacy L291-298 player, L327-344 weapon) ----
+// ---- Draw ----
 
-void Player::Draw(Texture2D playerTex, Texture2D revolverTex, Texture2D shotgunTex,
-                  float angleToMouse, bool isShotgunActive) const {
-    // Player sprite — centered on position, rotated (legacy L292-298)
-    Vector2 pOrigin = { playerTex.width / 2.0f, playerTex.height / 2.0f };
-    DrawTexturePro(
-        playerTex,
-        Rectangle{ 0, 0, (float)playerTex.width, (float)playerTex.height },
-        Rectangle{ position.x, position.y, (float)playerTex.width, (float)playerTex.height },
-        pOrigin,
-        rotationAngle,
-        WHITE
-    );
+void Player::Draw(float angleToMouse) const {
+    // Player body — drawn at the sprite's natural size (96×96 for midPlayer.png),
+    // matching legacy L292-298 which used playerTexture.width × playerTexture.height.
+    const float bodySize = 96.0f;
+    Rectangle   bodyDest = { position.x, position.y, bodySize, bodySize };
+    playerAnimator.Draw(bodyDest, rotationAngle, WHITE, "player/idle");
 
-    // Weapon sprite — rotates toward aim angle (legacy L327-344)
-    if (!isShotgunActive) {
-        // Revolver: scaled to 80%/90%, origin offset matches legacy L318
-        Vector2 wOrigin = { revolverTex.width / 2.0f - 26, revolverTex.height / 2.0f - 13 };
-        DrawTexturePro(
-            revolverTex,
-            Rectangle{ 0, 0, (float)revolverTex.width, (float)revolverTex.height },
-            Rectangle{ position.x, position.y, revolverTex.width * 0.8f, revolverTex.height * 0.9f },
-            wOrigin, angleToMouse, WHITE
-        );
-    } else {
-        // Shotgun: scaled to 150%, origin offset matches legacy L319
-        Vector2 wOrigin = { shotgunTex.width / 2.0f - 24, shotgunTex.height / 2.0f - 5 };
-        DrawTexturePro(
-            shotgunTex,
-            Rectangle{ 0, 0, (float)shotgunTex.width, (float)shotgunTex.height },
-            Rectangle{ position.x, position.y, shotgunTex.width * 1.5f, shotgunTex.height * 1.5f },
-            wOrigin, angleToMouse, WHITE
-        );
-    }
+    // Weapon sprite — delegates entirely to Weapon::Draw.
+    weapon.Draw(position, angleToMouse);
 
     if constexpr (DebugConfig::SHOW_HITBOXES) {
         DrawCircleLines((int)position.x, (int)position.y, PLAYER_HIT_RADIUS, GREEN);

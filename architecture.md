@@ -180,6 +180,40 @@ A tank is just a `frog.json`-shaped file with high `health`, large `scale`, low 
 
 ---
 
+## 4a. Animation System
+
+Every animated entity (player, enemy, weapon) uses the same convention — a folder of numbered frame PNGs per animation state, referenced from that entity's def JSON:
+
+```
+assets/art/enemies/frog/
+├── idle/         (frame_0001.png, frame_0002.png, ...)
+├── attack/
+└── death/
+assets/art/player/
+├── idle/
+└── dead/
+assets/art/weapons/pistol/
+├── idle/
+└── fire/
+```
+
+Each state maps to an `AnimationClip` in the entity's def:
+
+```jsonc
+// data/enemies/frog.json (excerpt)
+"animations": {
+  "idle":   { "folder": "assets/art/enemies/frog/idle",   "frameCount": 4, "frameDurationSeconds": 0.12, "loop": true },
+  "attack": { "folder": "assets/art/enemies/frog/attack",  "frameCount": 3, "frameDurationSeconds": 0.08, "loop": false },
+  "death":  { "folder": "assets/art/enemies/frog/death",   "frameCount": 5, "frameDurationSeconds": 0.10, "loop": false }
+}
+```
+
+A single generic `Animator` class (in `systems/` or `entities/`, not per-entity-type) loads the numbered frames for a folder once, tracks elapsed time, and returns the current `Texture2D` to draw. `Enemy`, `Player`, and `Weapon` each own an `Animator` instance and tell it which state to play (`idle`, `attack`, `death`, `fire`, ...) — the entity classes don't know how animation timing works, they just request a state.
+
+**Missing-texture fallback:** if a referenced frame file doesn't exist on disk, `Animator` draws a solid-color placeholder rectangle (with the entity/state name as text) instead of crashing or drawing nothing. This means gameplay/animation logic can be tested and verified before any real art exists — placeholder frames can be procedurally generated (solid colors, frame index labeled) rather than hand-made or AI-generated, since they only need to prove the animation system cycles correctly, not look good.
+
+An entity with only one frame in a state's folder (`frameCount: 1`) is just a static sprite — this is how the current player/pistol (no distinct animation frames yet) should be defined, so the same code path handles both static and animated entities uniformly.
+
 ## 5. Weapons & Projectiles
 
 ```jsonc
@@ -242,6 +276,38 @@ Gameplay tuning that's *per-weapon/enemy/level* lives in `data/`, not in `Consta
 Render the game to a fixed **virtual resolution** `RenderTexture2D` (e.g. 1280×800, matching your current base), then blit that texture to the actual window size at runtime, scaled to fit while preserving aspect ratio (letterbox/pillarbox as needed). This is the standard raylib pattern and means every gameplay/UI coordinate in the codebase is written once, against the virtual resolution, regardless of the player's actual monitor/resolution setting — avoids "weird behavior on different resolutions" by construction rather than by per-screen special-casing.
 
 ---
+
+## 8a. Background & Decoration Layer (Phase 3+, documented now)
+
+Each world's `WorldDef` references a background image plus a set of decorative elements (shooting stars, asteroids, rocks, distant planets) that spawn at randomized positions when a level loads — purely visual, non-colliding, layered behind gameplay.
+
+```jsonc
+// data/worlds.json (excerpt, one world entry)
+{
+  "id": "nebula_world",
+  "background": "assets/art/worlds/nebula_world/background.png",
+  "decorations": [
+    {
+      "id": "shooting_star",
+      "animations": { "fly": { "folder": "assets/art/worlds/nebula_world/decor/shooting_star/fly", "frameCount": 6, "frameDurationSeconds": 0.08, "loop": true } },
+      "countRange": [2, 5],
+      "placement": "random"
+    },
+    {
+      "id": "asteroid_small",
+      "animations": { "idle": { "folder": "assets/art/worlds/nebula_world/decor/asteroid_small/idle", "frameCount": 1, "frameDurationSeconds": 1.0, "loop": true } },
+      "countRange": [3, 8],
+      "placement": "random"
+    }
+  ]
+}
+```
+
+A `DecorationSystem` (Phase 3+, `systems/`) reads this on level load, spawns `countRange`-many instances of each entry at random positions, and drives each one through the same `Animator` from §4a — a single-frame entry (`frameCount: 1`, like the asteroid above) is just a static decoration, no special-casing needed. Decorations are visually behind the gameplay layer and never participate in `CollisionSystem`.
+
+Each world gets its own `decor/` subfolder under its `assets/art/worlds/<world_id>/` directory, so swapping a world's visual theme (different planet, different decorative set) never touches code — same "content is data" rule as everything else.
+
+**Not implemented until Phase 3** — this section exists so the `WorldDef` schema is designed correctly when that phase starts, not discovered mid-implementation.
 
 ## 9. Input Abstraction
 

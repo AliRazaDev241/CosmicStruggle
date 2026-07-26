@@ -1,35 +1,58 @@
 #include "Enemy.hpp"
 #include "../core/DebugConfig.hpp"
 
-Enemy::Enemy(const EnemyDef& def, Texture2D texture, Vector2 position, IMovementBehavior* behavior)
-    : isAlive(false)          // starts dead; main.cpp spawn logic sets isAlive = true
+// ---- Construction ----
+
+Enemy::Enemy(const EnemyDef& def, Vector2 position, IMovementBehavior* behavior)
+    : isAlive(false) // starts dead; caller must call Respawn() to activate
+    , currentHealth(def.health)
     , position(position)
-    , texture(texture)
     , def(def)
     , behavior(behavior)
-{}
+{
+    // If the def has an "idle" clip, prime the animator now.
+    // Respawn() will call SetState again (resetting to frame 0), so this is just
+    // a safe initial state — it ensures the Animator is never completely unset.
+    if (this->def.animations.count("idle")) {
+        animator.SetState("idle", this->def.animations.at("idle"));
+    }
+}
 
-void Enemy::Update(Vector2 playerPos) {
+// ---- Respawn ----
+
+void Enemy::Respawn(Vector2 pos) {
+    position      = pos;
+    isAlive       = true;
+    currentHealth = def.health; // reset HP so a previously-killed enemy starts fresh
+    // Always reset animator to idle from frame 0 — never resume a prior state.
+    if (def.animations.count("idle")) {
+        animator.SetState("idle", def.animations.at("idle"));
+    }
+}
+
+// ---- Update ----
+
+void Enemy::Update(Vector2 playerPos, float dt) {
+    animator.Update(dt);
     if (behavior) {
         behavior->Update(position, playerPos, def.speed);
     }
 }
 
+// ---- Draw ----
+
 void Enemy::Draw(float rotationAngle) const {
-    // Ports legacy enemy.cpp L11-28: draw at def.drawSize, centered on position
-    float size = def.drawSize;
-    Rectangle sourceRect = { 0, 0, (float)texture.width, (float)texture.height };
-    Rectangle destRect   = { position.x, position.y, size, size };
-    Vector2   origin     = { size / 2.0f, size / 2.0f };
+    // Ports legacy enemy.cpp L11-28: draw at def.drawSize, centered on position.
+    float     size = def.drawSize;
+    Rectangle dest = { position.x, position.y, size, size };
 
-    float angle = rotationAngle;
-    if (angle >= 360.0f) angle -= 360.0f;
+    // Fallback label: "id/state" — maps directly to the frame folder path.
+    std::string state = animator.ActiveState().empty() ? "idle" : animator.ActiveState();
+    std::string label = def.id + "/" + state;
 
-    DrawTexturePro(texture, sourceRect, destRect, origin, angle, WHITE);
+    animator.Draw(dest, rotationAngle, WHITE, label);
 
     if constexpr (DebugConfig::SHOW_HITBOXES) {
-        // contactRadius: the boundary that kills the player on touch
-        // (hitRadius for bullet-enemy is larger but less useful to visualize)
         DrawCircleLines((int)position.x, (int)position.y, def.contactRadius, RED);
     }
 }

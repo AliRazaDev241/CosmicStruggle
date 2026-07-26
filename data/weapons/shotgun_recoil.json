@@ -1,7 +1,21 @@
 {
   "id": "shotgun_recoil",
-  "recoilForce": 10.0,
+  "recoilForce": 9.0,
   "fireSpinKick": 1.5,
   "projectileId": "",
-  "soundFile": "assets/audio/sfx/shotgun.wav"
+  "soundFile": "assets/audio/sfx/shotgun.wav",
+  "animations": {
+    "idle": {
+      "folder": "assets/art/weapons/shotgun_recoil/idle",
+      "frameCount": 1,
+      "frameDurationSeconds": 1.0,
+      "loop": true
+    },
+    "fire": {
+      "folder": "assets/art/weapons/shotgun_recoil/fire",
+      "frameCount": 2,
+      "frameDurationSeconds": 0.08,
+      "loop": false
+    }
+  }
 }

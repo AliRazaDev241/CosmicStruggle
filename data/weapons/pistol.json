@@ -3,5 +3,19 @@
   "recoilForce": 5.0,
   "fireSpinKick": 0.85,
   "projectileId": "pistol_bullet",
-  "soundFile": "assets/audio/sfx/revolver.wav"
+  "soundFile": "assets/audio/sfx/revolver.wav",
+  "animations": {
+    "idle": {
+      "folder": "assets/art/weapons/pistol/idle",
+      "frameCount": 1,
+      "frameDurationSeconds": 1.0,
+      "loop": true
+    },
+    "fire": {
+      "folder": "assets/art/weapons/pistol/fire",
+      "frameCount": 3,
+      "frameDurationSeconds": 0.06,
+      "loop": false
+    }
+  }
 }

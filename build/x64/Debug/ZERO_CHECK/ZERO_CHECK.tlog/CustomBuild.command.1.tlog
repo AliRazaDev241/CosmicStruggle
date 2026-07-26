@@ -1,0 +1,10 @@
+^D:\PROJECTS\COSMICSTRUGGLE\BUILD\CMAKEFILES\D43A6CC9785EBD5D68AE2D0B05BFF3D8\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SD:/Projects/CosmicStruggle -BD:/Projects/CosmicStruggle/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/Projects/CosmicStruggle/build/CosmicStruggle.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

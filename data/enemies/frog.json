@@ -1,11 +1,19 @@
 {
   "id": "frog",
-  "health": 1,
-  "speed": 2.0,
-  "drawSize": 128.0,
-  "hitRadius": 40,
-  "contactRadius": 32,
+  "health": 3,
+  "speed": 1.5,
+  "drawSize": 160.0,
+  "hitRadius": 52.0,
+  "contactRadius": 40.0,
   "contactDamage": 1,
-  "rotationSpeed": 0.5,
-  "movementBehavior": "chase"
+  "rotationSpeed": 0.3,
+  "movementBehavior": "chase",
+  "animations": {
+    "idle": {
+      "folder": "assets/art/enemies/frog/idle",
+      "frameCount": 4,
+      "frameDurationSeconds": 0.12,
+      "loop": true
+    }
+  }
 }

@@ -1,0 +1,9 @@
+D:\Projects\CosmicStruggle\src\main.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\main.obj
+D:\Projects\CosmicStruggle\src\entities\Player.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Player.obj
+D:\Projects\CosmicStruggle\src\entities\Projectile.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Projectile.obj
+D:\Projects\CosmicStruggle\src\entities\Enemy.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Enemy.obj
+D:\Projects\CosmicStruggle\src\entities\Weapon.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Weapon.obj
+D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\ChaseBehavior.obj
+D:\Projects\CosmicStruggle\src\systems\Animator.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Animator.obj
+D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\AudioManager.obj
+D:\Projects\CosmicStruggle\src\platform\MouseKeyboardInput.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\MouseKeyboardInput.obj

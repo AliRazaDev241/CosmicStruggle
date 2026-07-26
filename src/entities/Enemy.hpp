@@ -2,25 +2,34 @@
 #include <raylib.h>
 #include "../data/EnemyDef.hpp"
 #include "../behaviors/IMovementBehavior.hpp"
+#include "../systems/Animator.hpp"
 
 // Generalized enemy driven entirely by EnemyDef + injected IMovementBehavior.
-// Ports legacy enemy.hpp/.cpp — no hardcoded speed, size, or behavior.
+// Owns an Animator — no raw Texture2D; all frame loading goes through the Animator.
+//
+// Respawn rule: the ONLY way to re-enable a dead enemy is Respawn(pos).
+// Never set isAlive = true directly — doing so leaves the Animator in its last
+// state (e.g. mid-death clip). Respawn() resets it unconditionally.
 class Enemy {
 public:
-    Enemy(const EnemyDef& def, Texture2D texture, Vector2 position, IMovementBehavior* behavior);
+    Enemy(const EnemyDef& def, Vector2 position, IMovementBehavior* behavior);
 
-    // Delegates position update to the injected behavior.
-    void Update(Vector2 playerPos);
+    // Re-enable this enemy at a new position, resetting the Animator to idle.
+    // Call this instead of setting isAlive = true directly.
+    void Respawn(Vector2 pos);
 
-    // Draws at def.drawSize with given rotation angle.
-    // Caller accumulates rotationAngle using def.rotationSpeed.
+    // Advances position via behavior + animator via dt.
+    void Update(Vector2 playerPos, float dt);
+
+    // Draws current animation frame at def.drawSize, rotated by rotationAngle.
     void Draw(float rotationAngle) const;
 
     bool     isAlive;
+    int      currentHealth; // runtime; reset to def.health on Respawn()
     Vector2  position;
-    Texture2D texture;   // swappable (frog/blob per legacy L141-150)
-    EnemyDef def;        // value copy
+    EnemyDef def; // value copy
 
 private:
-    IMovementBehavior* behavior;  // non-owning pointer; must outlive Enemy
+    IMovementBehavior* behavior; // non-owning; must outlive Enemy
+    Animator           animator;
 };

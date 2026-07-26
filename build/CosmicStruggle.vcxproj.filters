@@ -13,7 +13,16 @@
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Enemy.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Weapon.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\Animator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\platform\MouseKeyboardInput.cpp">

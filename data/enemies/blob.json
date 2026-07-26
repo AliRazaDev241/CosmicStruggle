@@ -1,0 +1,19 @@
+{
+  "id": "blob",
+  "health": 1,
+  "speed": 2.5,
+  "drawSize": 96.0,
+  "hitRadius": 32.0,
+  "contactRadius": 24.0,
+  "contactDamage": 1,
+  "rotationSpeed": 0.6,
+  "movementBehavior": "chase",
+  "animations": {
+    "idle": {
+      "folder": "assets/art/enemies/blob/idle",
+      "frameCount": 4,
+      "frameDurationSeconds": 0.10,
+      "loop": true
+    }
+  }
+}
