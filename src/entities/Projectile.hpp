@@ -8,8 +8,8 @@ class Projectile {
 public:
     Projectile(Vector2 spawnPos, float angleDegrees, const ProjectileDef& def);
 
-    // Advances position by velocity; sets isAlive = false when off-screen.
-    void Update();
+    // Moves bullet forward based on def.speed, kills if off-screen.
+    void Update(float tickSpeed);
 
     // Draws using def.drawScale on the base 16x16 rect, rotated to fire angle.
     void Draw(Texture2D tex) const;

@@ -24,6 +24,13 @@ include_directories(${CMAKE_SOURCE_DIR}/lib)
 # Define the executable target
 add_executable(${PROJECT_NAME}
     src/main.cpp
+    src/core/App.cpp
+    src/scenes/LoadingScene.cpp
+    src/scenes/MenuScene.cpp
+    src/scenes/GameplayScene.cpp
+    src/scenes/PauseOverlay.cpp
+    src/scenes/DebugMenuOverlay.cpp
+    src/systems/CameraSystem.cpp
     src/entities/Player.cpp
     src/entities/Projectile.cpp
     src/entities/Enemy.cpp
@@ -36,6 +43,9 @@ add_executable(${PROJECT_NAME}
 
 # Link libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
+
+# Define DEBUG_TOOLS_ENABLED for Debug builds only
+target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:DEBUG_TOOLS_ENABLED>)
 
 # Ensure correct linkage on Windows
 if(WIN32)

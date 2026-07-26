@@ -17,10 +17,10 @@ Projectile::Projectile(Vector2 spawnPos, float angleDeg, const ProjectileDef& de
     velocity.y = sinf(rad) * def.speed;
 }
 
-void Projectile::Update() {
+void Projectile::Update(float tickSpeed) {
     // Ports legacy bullet.cpp L43-50: move, then kill if off-screen
-    position.x += velocity.x;
-    position.y += velocity.y;
+    position.x += velocity.x * tickSpeed;
+    position.y += velocity.y * tickSpeed;
 
     if (position.x > (float)SCREEN_WIDTH  || position.x < 0.0f ||
         position.y > (float)SCREEN_HEIGHT || position.y < 0.0f) {
@@ -34,10 +34,12 @@ void Projectile::Draw(Texture2D tex) const {
     const float base = 16.0f;
     Rectangle sourceRect = { 0, 0, (float)tex.width, (float)tex.height };
     Rectangle destRect   = { position.x, position.y, base * def.drawScale, base * def.drawScale };
-    Vector2   origin     = { base / 2.0f, base / 2.0f };
+    Vector2   origin     = { (base * def.drawScale) / 2.0f, (base * def.drawScale) / 2.0f };
     DrawTexturePro(tex, sourceRect, destRect, origin, angleDegrees, WHITE);
 
-    if constexpr (DebugConfig::SHOW_HITBOXES) {
+#ifdef DEBUG_TOOLS_ENABLED
+    if (DebugConfig::SHOW_HITBOXES) {
         DrawCircleLines((int)position.x, (int)position.y, def.hitRadius, YELLOW);
     }
+#endif
 }

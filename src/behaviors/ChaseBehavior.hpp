@@ -5,5 +5,5 @@
 // normalize direction to player, multiply by speed.
 class ChaseBehavior : public IMovementBehavior {
 public:
-    void Update(Vector2& position, Vector2 playerPos, float speed) override;
+    void Update(Vector2& position, Vector2 playerPos, float speed, float tickSpeed) override;
 };

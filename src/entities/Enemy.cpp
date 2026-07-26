@@ -32,10 +32,10 @@ void Enemy::Respawn(Vector2 pos) {
 
 // ---- Update ----
 
-void Enemy::Update(Vector2 playerPos, float dt) {
+void Enemy::Update(Vector2 playerPos, float dt, float tickSpeed) {
     animator.Update(dt);
     if (behavior) {
-        behavior->Update(position, playerPos, def.speed);
+        behavior->Update(position, playerPos, def.speed, tickSpeed);
     }
 }
 
@@ -52,7 +52,9 @@ void Enemy::Draw(float rotationAngle) const {
 
     animator.Draw(dest, rotationAngle, WHITE, label);
 
-    if constexpr (DebugConfig::SHOW_HITBOXES) {
+#ifdef DEBUG_TOOLS_ENABLED
+    if (DebugConfig::SHOW_HITBOXES) {
         DrawCircleLines((int)position.x, (int)position.y, def.contactRadius, RED);
     }
+#endif
 }

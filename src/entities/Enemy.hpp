@@ -19,7 +19,7 @@ public:
     void Respawn(Vector2 pos);
 
     // Advances position via behavior + animator via dt.
-    void Update(Vector2 playerPos, float dt);
+    void Update(Vector2 playerPos, float dt, float tickSpeed);
 
     // Draws current animation frame at def.drawSize, rotated by rotationAngle.
     void Draw(float rotationAngle) const;

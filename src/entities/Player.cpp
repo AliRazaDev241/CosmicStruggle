@@ -25,22 +25,22 @@ Player::Player(Vector2 startPos, const WeaponDef& weaponDef)
 
 // ---- Always-active spin (legacy L226-232, outside any gameOver guard) ----
 
-void Player::UpdateSpin() {
+void Player::UpdateSpin(float tickSpeed) {
     if (spinningLeft)
-        rotationAngle -= IDLE_SPIN_SPEED;
+        rotationAngle -= IDLE_SPIN_SPEED * tickSpeed;
     else
-        rotationAngle += IDLE_SPIN_SPEED;
+        rotationAngle += IDLE_SPIN_SPEED * tickSpeed;
 
     if (rotationAngle >= 360.0f) rotationAngle -= 360.0f;
 }
 
 // ---- Physics update + animator advance ----
 
-void Player::Update(float dt, float difficultyMultiplier) {
+void Player::Update(float dt, float tickSpeed, float difficultyMultiplier) {
     // Physics (frame-rate locked at 60 fps — matches legacy L300-302)
-    velocity.y += BASE_GRAVITY * difficultyMultiplier;
-    position.x += velocity.x;
-    position.y += velocity.y;
+    velocity.y += BASE_GRAVITY * difficultyMultiplier * tickSpeed;
+    position.x += velocity.x * tickSpeed;
+    position.y += velocity.y * tickSpeed;
 
     // Advance animators
     playerAnimator.Update(dt);
@@ -104,15 +104,17 @@ void Player::Draw(float angleToMouse) const {
     // Weapon sprite — delegates entirely to Weapon::Draw.
     weapon.Draw(position, angleToMouse);
 
-    if constexpr (DebugConfig::SHOW_HITBOXES) {
+#ifdef DEBUG_TOOLS_ENABLED
+    if (DebugConfig::SHOW_HITBOXES) {
         DrawCircleLines((int)position.x, (int)position.y, PLAYER_HIT_RADIUS, GREEN);
     }
 
-    if constexpr (DebugConfig::SHOW_SAFE_BOX) {
+    if (DebugConfig::SHOW_SAFE_BOX) {
         Color safeCol = { 0, 200, 255, 50 };
         DrawRectangle(0, 0, (int)SAFE_BOX_MARGIN, SCREEN_HEIGHT, safeCol);
         DrawRectangle(SCREEN_WIDTH - (int)SAFE_BOX_MARGIN, 0, (int)SAFE_BOX_MARGIN, SCREEN_HEIGHT, safeCol);
         DrawRectangle(0, 0, SCREEN_WIDTH, (int)SAFE_BOX_MARGIN, safeCol);
         DrawRectangle(0, SCREEN_HEIGHT - (int)SAFE_BOX_MARGIN, SCREEN_WIDTH, (int)SAFE_BOX_MARGIN, safeCol);
     }
+#endif
 }

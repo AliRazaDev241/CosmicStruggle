@@ -18,11 +18,11 @@ public:
     // Applies IDLE_SPIN_SPEED to rotationAngle.
     void UpdateSpin();
 
-    // Called only when !gameOver — matches legacy L300-302 inside the !gameOver draw block.
-    // Applies BASE_GRAVITY * difficultyMultiplier to velocityY, integrates position,
-    // and advances both the body animator and weapon animator.
-    // difficultyMultiplier defaults to 1.0f (no difficulty system yet — Phase 5).
-    void Update(float dt, float difficultyMultiplier = 1.0f);
+    // Applies constant rotation frame-by-frame.
+    void UpdateSpin(float tickSpeed);
+
+    // Applies gravity, moves position by velocity, advances animators.
+    void Update(float dt, float tickSpeed, float difficultyMultiplier = 1.0f);
 
     // Called on a fire event. Applies safe-box clamping, computes recoil impulse,
     // updates spin direction and applies fireSpinKick, and signals weapon.Fire().

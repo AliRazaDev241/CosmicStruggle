@@ -1,4 +1,11 @@
 D:\Projects\CosmicStruggle\src\main.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\main.obj
+D:\Projects\CosmicStruggle\src\core\App.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\App.obj
+D:\Projects\CosmicStruggle\src\scenes\LoadingScene.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\LoadingScene.obj
+D:\Projects\CosmicStruggle\src\scenes\MenuScene.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\MenuScene.obj
+D:\Projects\CosmicStruggle\src\scenes\GameplayScene.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\GameplayScene.obj
+D:\Projects\CosmicStruggle\src\scenes\PauseOverlay.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\PauseOverlay.obj
+D:\Projects\CosmicStruggle\src\scenes\DebugMenuOverlay.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\DebugMenuOverlay.obj
+D:\Projects\CosmicStruggle\src\systems\CameraSystem.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\CameraSystem.obj
 D:\Projects\CosmicStruggle\src\entities\Player.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Player.obj
 D:\Projects\CosmicStruggle\src\entities\Projectile.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Projectile.obj
 D:\Projects\CosmicStruggle\src\entities\Enemy.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Debug\Enemy.obj

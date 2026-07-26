@@ -1,9 +1,9 @@
 {
   "id": "frog",
-  "health": 3,
+  "health": 2,
   "speed": 1.5,
-  "drawSize": 160.0,
-  "hitRadius": 52.0,
+  "drawSize": 120.0,
+  "hitRadius": 50.0,
   "contactRadius": 40.0,
   "contactDamage": 1,
   "rotationSpeed": 0.3,
