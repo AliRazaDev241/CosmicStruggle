@@ -8,5 +8,6 @@ public:
     virtual ~IMovementBehavior() = default;
 
     // Moves position toward playerPos at the given speed (px/frame).
-    virtual void Update(Vector2& position, Vector2 playerPos, float speed, float tickSpeed) = 0;
+    // movementState provides persistent storage for the behavior (e.g. bounce direction).
+    virtual void Update(Vector2& position, Vector2 playerPos, float speed, float tickSpeed, Vector2& movementState) = 0;
 };

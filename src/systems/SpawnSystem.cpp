@@ -134,15 +134,30 @@ void SpawnSystem::DoSpawn() {
             return;
         }
     }
+    
+    // Resolve behaviors
+    IMovementBehavior* mb = nullptr;
+    if (def.movementBehavior == "keep_distance") mb = &keepDistanceBehavior;
+    else if (def.movementBehavior == "bounce") mb = &bounceBehavior;
+    else if (def.movementBehavior == "straight_cardinal") mb = &straightCardinalBehavior;
+    else if (def.movementBehavior == "locked_trajectory") mb = &lockedTrajectoryBehavior;
+    else mb = &chaseBehavior;
+
+    IAttackBehavior* ab = nullptr;
+    if (def.attack.has_value()) {
+        if (def.attack->type == "straight_shot") ab = &straightShotAttack;
+        else if (def.attack->type == "proximity_explode") ab = &proximityExplodeAttack;
+    }
+
     // No dead instance available — allocate a new one.
-    pool.emplace_back(def, nextSpawnPos, &chaseBehavior);
+    pool.emplace_back(def, nextSpawnPos, mb, ab);
     pool.back().Respawn(nextSpawnPos); // sets isAlive + resets animator
     nextSpawnPlanned = false;
 }
 
 // ---- Main update ----
 
-void SpawnSystem::Update(float dt, Vector2 playerPos) {
+void SpawnSystem::Update(float dt, Vector2 playerPos, std::vector<Projectile>& projectiles) {
     if (!levelDef) return;
 
     levelTime += dt;
@@ -167,7 +182,7 @@ void SpawnSystem::Update(float dt, Vector2 playerPos) {
     for (auto& e : pool) {
         if (e.isAlive) {
             e.rotationAngle += e.def.rotationSpeed;
-            e.Update(playerPos, dt, 1.0f); // simDt already applied by caller
+            e.Update(playerPos, dt, 1.0f, projectiles); // simDt already applied by caller
         }
     }
 

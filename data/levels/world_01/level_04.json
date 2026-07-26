@@ -1,0 +1,10 @@
+{
+    "id": "level_04", "gamemode": "standard", "background": "assets/art/background.png", "music": "assets/audio/music/bgMusic.wav", "telegraphSeconds": 1.5,
+    "spawnWindows": [
+        { "startSeconds": 0.0, "endSeconds": 90.0, "enemyTypes": ["frog", "shooter"], "maxConcurrent": 5, "spawnIntervalSeconds": 1.5 }
+    ],
+    "objectives": [
+        { "type": "kill_count", "killTarget": 20 }
+    ]
+}
+

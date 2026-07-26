@@ -2,6 +2,7 @@
 #include "../scenes/LoadingScene.hpp"
 #include "../scenes/MenuScene.hpp"
 #include "../scenes/GameplayScene.hpp"
+#include "../scenes/SettingsScene.hpp"
 #include <raylib.h>
 #include "../core/DebugConfig.hpp"
 
@@ -40,8 +41,9 @@ App::App() {
 }
 
 App::~App() {
-    if (currentScene) {
-        currentScene->OnExit();
+    while (!sceneStack.empty()) {
+        sceneStack.back()->OnExit();
+        sceneStack.pop_back();
     }
 }
 
@@ -89,19 +91,23 @@ void App::RunLoop() {
         }
 #endif
 
-        if (!skipUpdate && currentScene) {
-            SceneType next = currentScene->Update(dt, inputProvider);
+        if (!skipUpdate && !sceneStack.empty()) {
+            SceneType next = sceneStack.back()->Update(dt, inputProvider);
             if (next == SceneType::Quit) {
                 break;
             }
-            if (next != SceneType::None) {
+            if (next == SceneType::Pop) {
+                PopScene();
+            } else if (next == SceneType::PushSettings) {
+                PushScene(SceneType::Settings);
+            } else if (next != SceneType::None) {
                 ChangeScene(next);
             }
         }
 
         cameraSystem.BeginDraw();
-        if (currentScene) {
-            currentScene->Draw();
+        if (!sceneStack.empty()) {
+            sceneStack.back()->Draw();
         }
 
 #ifdef DEBUG_TOOLS_ENABLED
@@ -130,26 +136,41 @@ void App::RunLoop() {
 }
 
 void App::ChangeScene(SceneType type) {
-    if (currentScene) {
-        currentScene->OnExit();
+    while (!sceneStack.empty()) {
+        sceneStack.back()->OnExit();
+        sceneStack.pop_back();
     }
+    PushScene(type);
+}
 
+void App::PushScene(SceneType type) {
+    std::unique_ptr<IScene> newScene;
     switch (type) {
         case SceneType::Loading:
-            currentScene = std::make_unique<LoadingScene>();
+            newScene = std::make_unique<LoadingScene>();
             break;
         case SceneType::Menu:
-            currentScene = std::make_unique<MenuScene>();
+            newScene = std::make_unique<MenuScene>();
             break;
         case SceneType::Gameplay:
-            currentScene = std::make_unique<GameplayScene>();
+            newScene = std::make_unique<GameplayScene>();
+            break;
+        case SceneType::Settings:
+            newScene = std::make_unique<SettingsScene>();
             break;
         default:
-            currentScene = nullptr;
             break;
     }
 
-    if (currentScene) {
-        currentScene->OnEnter();
+    if (newScene) {
+        newScene->OnEnter();
+        sceneStack.push_back(std::move(newScene));
+    }
+}
+
+void App::PopScene() {
+    if (!sceneStack.empty()) {
+        sceneStack.back()->OnExit();
+        sceneStack.pop_back();
     }
 }

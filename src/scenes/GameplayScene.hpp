@@ -36,6 +36,7 @@ private:
     WeaponDef     pistolDef;
     WeaponDef     shotgunDef;
     ProjectileDef bulletDef;
+    ProjectileDef shotgunPelletDef;
 
     // Entities owned by GameplayScene.
     std::unique_ptr<Player>    player;

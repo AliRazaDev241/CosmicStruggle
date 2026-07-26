@@ -6,6 +6,7 @@ public:
     enum class Result {
         None,
         Resume,
+        Settings,
         Quit
     };
 

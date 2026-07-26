@@ -38,7 +38,9 @@ inline WeaponDef LoadWeaponDef(const std::string& path) {
     def.id           = j["id"].get<std::string>();
     def.recoilForce  = j["recoilForce"].get<float>();
     def.fireSpinKick = j["fireSpinKick"].get<float>();
-    def.projectileId = j["projectileId"].get<std::string>();
+    def.projectileId = j.value("projectileId", "");
+    def.projectileCount = j.value("projectileCount", 1);
+    def.spreadAngle = j.value("spreadAngle", 0.0f);
     def.soundFile    = j["soundFile"].get<std::string>();
     def.animations   = ParseAnimations(j);
     return def;
@@ -68,8 +70,26 @@ inline EnemyDef LoadEnemyDef(const std::string& path) {
     def.hitRadius        = j["hitRadius"].get<float>();
     def.contactRadius    = j["contactRadius"].get<float>();
     def.contactDamage    = j["contactDamage"].get<int>();
-    def.rotationSpeed    = j["rotationSpeed"].get<float>();
+    def.rotationSpeed    = j.value("rotationSpeed", 0.0f);
     def.movementBehavior = j["movementBehavior"].get<std::string>();
+    
+    if (j.contains("contactEffect")) {
+        def.contactEffect.type = j["contactEffect"]["type"].get<std::string>();
+        if (j["contactEffect"].contains("force")) {
+            def.contactEffect.force = j["contactEffect"]["force"].get<float>();
+        }
+    } else {
+        def.contactEffect.type = "kill"; // Default per PRD
+    }
+
+    if (j.contains("attack") && !j["attack"].is_null()) {
+        AttackConfig ac;
+        ac.type = j["attack"]["type"].get<std::string>();
+        ac.projectile = j["attack"].value("projectile", "");
+        ac.fireIntervalSeconds = j["attack"].value("fireIntervalSeconds", 1.0f);
+        def.attack = ac;
+    }
+
     def.animations       = ParseAnimations(j);
     return def;
 }
@@ -101,6 +121,7 @@ inline LevelDef LoadLevelDef(const std::string& path) {
         oc.type = o["type"].get<std::string>();
         if (o.contains("killTarget"))     oc.killTarget     = o["killTarget"].get<int>();
         if (o.contains("surviveSeconds")) oc.surviveSeconds = o["surviveSeconds"].get<float>();
+        if (o.contains("maxKills"))       oc.maxKills       = o["maxKills"].get<int>();
         def.objectives.push_back(oc);
     }
 

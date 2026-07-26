@@ -1,0 +1,2 @@
+{ "id": "locked_kill", "health": 1, "speed": 5.0, "drawSize": 48.0, "hitRadius": 24.0, "contactRadius": 24.0, "contactDamage": 1, "movementBehavior": "locked_trajectory", "contactEffect": { "type": "kill" } }
+

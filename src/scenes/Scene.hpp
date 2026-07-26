@@ -6,8 +6,11 @@ enum class SceneType {
     None,
     Loading,
     Menu,
+    Settings,
     Gameplay,
-    Quit
+    Quit,
+    PushSettings,
+    Pop
 };
 
 class IScene {

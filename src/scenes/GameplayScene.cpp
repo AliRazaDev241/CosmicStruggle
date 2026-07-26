@@ -42,11 +42,12 @@ GameplayScene::GameplayScene() {
 
     // Defs — weapons/projectile still needed for player recoil + projectile spawning.
     pistolDef  = DataLoader::LoadWeaponDef("data/weapons/pistol.json");
-    shotgunDef = DataLoader::LoadWeaponDef("data/weapons/shotgun_recoil.json");
+    shotgunDef = DataLoader::LoadWeaponDef("data/weapons/shotgun.json");
     bulletDef  = DataLoader::LoadProjectileDef("data/projectiles/pistol_bullet.json");
+    shotgunPelletDef = DataLoader::LoadProjectileDef("data/projectiles/shotgun_pellet.json");
 
     // Level (Phase 3: hardcoded to level_01 — level-select is Phase 5).
-    levelDef = DataLoader::LoadLevelDef("data/levels/world_01/level_02.json");
+    levelDef = DataLoader::LoadLevelDef("data/levels/world_01/level_05.json");
 
     // Player (spawned at centre of screen).
     player = std::make_unique<Player>(
@@ -123,6 +124,8 @@ SceneType GameplayScene::Update(float dt, const IInputProvider& input) {
         PauseOverlay::Result res = pauseOverlay.Update(input);
         if (res == PauseOverlay::Result::Resume) {
             isPaused = false;
+        } else if (res == PauseOverlay::Result::Settings) {
+            return SceneType::PushSettings;
         } else if (res == PauseOverlay::Result::Quit) {
             return SceneType::Menu;
         }
@@ -151,6 +154,19 @@ SceneType GameplayScene::Update(float dt, const IInputProvider& input) {
         }
 
         if (input.IsSecondaryFirePressed()) {
+            if (!shotgunDef.projectileId.empty()) {
+                int count = shotgunDef.projectileCount;
+                float startAngle = currentAngleToMouse - (shotgunDef.spreadAngle / 2.0f);
+                float stepAngle = count > 1 ? shotgunDef.spreadAngle / (count - 1) : 0.0f;
+                
+                for (int i = 0; i < count; ++i) {
+                    float angle = startAngle + (i * stepAngle);
+                    projectiles.emplace_back(
+                        Vector2{ player->position.x + 10.0f, player->position.y + 10.0f },
+                        angle,
+                        shotgunPelletDef);
+                }
+            }
             player->ApplyRecoil(aimPos, shotgunDef.recoilForce, shotgunDef.fireSpinKick);
             AudioManager::PlayVariant(shotgunSound);
         }

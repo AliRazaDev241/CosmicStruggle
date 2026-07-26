@@ -1,0 +1,2 @@
+{ "id": "enemy_bullet", "speed": 6.0, "drawScale": 0.8, "hitRadius": 6.0, "destructible": true, "damage": 1 }
+

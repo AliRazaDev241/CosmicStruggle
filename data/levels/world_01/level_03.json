@@ -1,0 +1,11 @@
+{
+    "id": "level_03", "gamemode": "standard", "background": "assets/art/background.png", "music": "assets/audio/music/bgMusic.wav", "telegraphSeconds": 1.5,
+    "spawnWindows": [
+        { "startSeconds": 0.0, "endSeconds": 45.0, "enemyTypes": ["bouncer", "kamikaze"], "maxConcurrent": 6, "spawnIntervalSeconds": 1.5 }
+    ],
+    "objectives": [
+        { "type": "survive_time", "surviveSeconds": 45.0 },
+        { "type": "max_kills", "maxKills": 5 }
+    ]
+}
+

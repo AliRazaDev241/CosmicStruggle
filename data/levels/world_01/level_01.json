@@ -1,33 +1,10 @@
 {
-  "id": "level_01",
-  "gamemode": "standard",
-  "background": "assets/art/background.png",
-  "music": "assets/audio/music/bgMusic.wav",
-  "telegraphSeconds": 1.5,
-  "spawnWindows": [
-    {
-      "startSeconds": 0,
-      "endSeconds": 10,
-      "enemyTypes": ["blob"],
-      "maxConcurrent": 1,
-      "spawnIntervalSeconds": 3.0
-    },
-    {
-      "startSeconds": 10,
-      "endSeconds": 20,
-      "enemyTypes": ["blob", "frog"],
-      "maxConcurrent": 2,
-      "spawnIntervalSeconds": 2.5
-    },
-    {
-      "startSeconds": 20,
-      "endSeconds": 999,
-      "enemyTypes": ["blob", "frog"],
-      "maxConcurrent": 3,
-      "spawnIntervalSeconds": 2.0
-    }
-  ],
-  "objectives": [
-    { "type": "kill_count", "killTarget": 10 }
-  ]
+    "id": "level_01", "gamemode": "standard", "background": "assets/art/background.png", "music": "assets/audio/music/bgMusic.wav", "telegraphSeconds": 1.5,
+    "spawnWindows": [
+        { "startSeconds": 0.0, "endSeconds": 60.0, "enemyTypes": ["frog"], "maxConcurrent": 3, "spawnIntervalSeconds": 2.0 }
+    ],
+    "objectives": [
+        { "type": "kill_count", "killTarget": 10 }
+    ]
 }
+

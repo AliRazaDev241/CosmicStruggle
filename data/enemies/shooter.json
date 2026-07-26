@@ -1,0 +1,2 @@
+{ "id": "shooter", "health": 2, "speed": 1.5, "drawSize": 64.0, "hitRadius": 32.0, "contactRadius": 20.0, "contactDamage": 1, "movementBehavior": "keep_distance", "contactEffect": { "type": "kill" }, "attack": { "type": "straight_shot", "projectile": "enemy_bullet", "fireIntervalSeconds": 2.0 } }
+

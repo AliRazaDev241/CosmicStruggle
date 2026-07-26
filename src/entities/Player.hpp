@@ -24,6 +24,9 @@ public:
     // Applies gravity, moves position by velocity, advances animators.
     void Update(float dt, float tickSpeed, float difficultyMultiplier = 1.0f);
 
+    // Applies a velocity impulse (used for knockback).
+    void ApplyImpulse(Vector2 dir, float force);
+
     // Called on a fire event. Applies safe-box clamping, computes recoil impulse,
     // updates spin direction and applies fireSpinKick, and signals weapon.Fire().
     // aimPos comes from IInputProvider — never calls raylib input directly.

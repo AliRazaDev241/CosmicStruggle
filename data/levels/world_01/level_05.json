@@ -1,0 +1,11 @@
+{
+    "id": "level_05", "gamemode": "standard", "background": "assets/art/background.png", "music": "assets/audio/music/bgMusic.wav", "telegraphSeconds": 1.5,
+    "spawnWindows": [
+        { "startSeconds": 0.0, "endSeconds": 30.0, "enemyTypes": ["frog", "bouncer"], "maxConcurrent": 4, "spawnIntervalSeconds": 1.5 },
+        { "startSeconds": 30.0, "endSeconds": 60.0, "enemyTypes": ["frog", "bouncer", "kamikaze", "shooter", "cardinal_kill", "locked_knockback"], "maxConcurrent": 8, "spawnIntervalSeconds": 1.0 }
+    ],
+    "objectives": [
+        { "type": "survive_time", "surviveSeconds": 60.0 }
+    ]
+}
+

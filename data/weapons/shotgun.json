@@ -1,0 +1,1 @@
+{ "id": "shotgun", "recoilForce": 8.0, "fireSpinKick": 20.0, "projectileId": "shotgun_pellet", "projectileCount": 5, "spreadAngle": 30.0, "soundFile": "assets/audio/sfx/shotgun.wav" }

@@ -28,6 +28,7 @@ add_executable(${PROJECT_NAME}
     src/scenes/LoadingScene.cpp
     src/scenes/MenuScene.cpp
     src/scenes/GameplayScene.cpp
+    src/scenes/SettingsScene.cpp
     src/scenes/PauseOverlay.cpp
     src/scenes/DebugMenuOverlay.cpp
     src/systems/CameraSystem.cpp
@@ -35,12 +36,19 @@ add_executable(${PROJECT_NAME}
     src/entities/Projectile.cpp
     src/entities/Enemy.cpp
     src/entities/Weapon.cpp
-    src/behaviors/ChaseBehavior.cpp
     src/systems/Animator.cpp
     src/systems/SpawnSystem.cpp
+    src/behaviors/ChaseBehavior.cpp
+    src/behaviors/KeepDistanceBehavior.cpp
+    src/behaviors/BounceBehavior.cpp
+    src/behaviors/StraightCardinalBehavior.cpp
+    src/behaviors/LockedTrajectoryBehavior.cpp
+    src/behaviors/StraightShotAttack.cpp
+    src/behaviors/ProximityExplodeAttack.cpp
     src/gamemodes/StandardMode.cpp
     src/objectives/KillCountObjective.cpp
     src/objectives/SurviveTimeObjective.cpp
+    src/objectives/MaxKillsObjective.cpp
     src/audio/AudioManager.cpp
     src/platform/MouseKeyboardInput.cpp
 )

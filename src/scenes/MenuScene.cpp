@@ -17,6 +17,11 @@ SceneType MenuScene::Update(float dt, const IInputProvider& input) {
         if (CheckCollisionPointRec(aimPos, quitBtn)) {
             return SceneType::Quit;
         }
+        
+        Rectangle settingsBtn = { GameConstants::SCREEN_WIDTH / 2.0f - 100, GameConstants::SCREEN_HEIGHT / 2.0f + 140, 200, 60 };
+        if (CheckCollisionPointRec(aimPos, settingsBtn)) {
+            return SceneType::PushSettings;
+        }
     }
     
     return SceneType::None;
@@ -47,9 +52,9 @@ void MenuScene::Draw() {
     DrawText("REPORT BUG", bugBtn.x + bugBtn.width / 2 - bugSize / 2, bugBtn.y + 15, 30, LIGHTGRAY);
     
     Rectangle settingsBtn = { GameConstants::SCREEN_WIDTH / 2.0f - 100, GameConstants::SCREEN_HEIGHT / 2.0f + 140, 200, 60 };
-    DrawRectangleRec(settingsBtn, GRAY);
+    DrawRectangleRec(settingsBtn, DARKGRAY);
     int settingsSize = MeasureText("SETTINGS", 30);
-    DrawText("SETTINGS", settingsBtn.x + settingsBtn.width / 2 - settingsSize / 2, settingsBtn.y + 15, 30, LIGHTGRAY);
+    DrawText("SETTINGS", settingsBtn.x + settingsBtn.width / 2 - settingsSize / 2, settingsBtn.y + 15, 30, WHITE);
 
     // Quit Button
     Rectangle quitBtn = { GameConstants::SCREEN_WIDTH / 2.0f - 100, GameConstants::SCREEN_HEIGHT / 2.0f + 220, 200, 60 };

@@ -3,6 +3,12 @@
 #include "../data/EnemyDef.hpp"
 #include "../entities/Enemy.hpp"
 #include "../behaviors/ChaseBehavior.hpp"
+#include "../behaviors/KeepDistanceBehavior.hpp"
+#include "../behaviors/BounceBehavior.hpp"
+#include "../behaviors/StraightCardinalBehavior.hpp"
+#include "../behaviors/LockedTrajectoryBehavior.hpp"
+#include "../behaviors/StraightShotAttack.hpp"
+#include "../behaviors/ProximityExplodeAttack.hpp"
 #include <raylib.h>
 #include <vector>
 #include <string>
@@ -39,7 +45,7 @@ public:
 
     // Advances simulation by dt (simDt — tick-speed-scaled).
     // playerPos needed so alive enemies can chase the player.
-    void Update(float dt, Vector2 playerPos);
+    void Update(float dt, Vector2 playerPos, std::vector<Projectile>& projectiles);
 
     // Direct access to the live pool for collision checks and drawing.
     std::vector<Enemy>& GetEnemies();
@@ -64,7 +70,15 @@ private:
     float       telegraphPulse  = 0.0f;
 
     std::vector<Enemy>         pool;
-    ChaseBehavior              chaseBehavior; // owned; pointer passed to Enemy instances
+    // Stateless behavior instances
+    ChaseBehavior              chaseBehavior;
+    KeepDistanceBehavior       keepDistanceBehavior;
+    BounceBehavior             bounceBehavior;
+    StraightCardinalBehavior   straightCardinalBehavior;
+    LockedTrajectoryBehavior   lockedTrajectoryBehavior;
+    
+    StraightShotAttack         straightShotAttack;
+    ProximityExplodeAttack     proximityExplodeAttack;
     std::unordered_map<std::string, EnemyDef> enemyDefCache;
 
     std::vector<TelegraphEvent> telegraphs; // snapshot rebuilt each frame

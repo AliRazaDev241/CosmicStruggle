@@ -1,0 +1,2 @@
+{ "id": "kamikaze", "health": 1, "speed": 4.0, "drawSize": 48.0, "hitRadius": 24.0, "contactRadius": 16.0, "contactDamage": 1, "movementBehavior": "chase", "contactEffect": { "type": "kill" }, "attack": { "type": "proximity_explode", "fireIntervalSeconds": 0.0 } }
+

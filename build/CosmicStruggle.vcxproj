@@ -373,6 +373,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\LoadingScene.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\MenuScene.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\GameplayScene.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\SettingsScene.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\PauseOverlay.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\DebugMenuOverlay.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\CameraSystem.cpp" />
@@ -380,12 +381,19 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Projectile.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Enemy.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Weapon.cpp" />
-    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\Animator.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\SpawnSystem.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\KeepDistanceBehavior.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\BounceBehavior.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\StraightCardinalBehavior.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\LockedTrajectoryBehavior.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\StraightShotAttack.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ProximityExplodeAttack.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\gamemodes\StandardMode.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\KillCountObjective.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\SurviveTimeObjective.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\MaxKillsObjective.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\platform\MouseKeyboardInput.cpp" />
   </ItemGroup>

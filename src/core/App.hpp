@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 #include <string>
+#include <vector>
 #include "../scenes/Scene.hpp"
 #include "../systems/CameraSystem.hpp"
 #include "../platform/MouseKeyboardInput.hpp"
@@ -17,8 +18,10 @@ public:
 
 private:
     void ChangeScene(SceneType type);
+    void PushScene(SceneType type);
+    void PopScene();
 
-    std::unique_ptr<IScene> currentScene;
+    std::vector<std::unique_ptr<IScene>> sceneStack;
     CameraSystem cameraSystem;
     MouseKeyboardInput inputProvider;
 

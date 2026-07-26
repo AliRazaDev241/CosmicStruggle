@@ -17,6 +17,7 @@ struct ObjectiveConfig {
     std::string type;            // "kill_count" | "survive_time"
     int   killTarget     = 0;    // for kill_count
     float surviveSeconds = 0.0f; // for survive_time
+    int   maxKills       = 0;    // for max_kills
 };
 
 // Mirrors data/levels/<world_id>/<level_id>.json schema.

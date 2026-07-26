@@ -83,6 +83,14 @@ void Player::ApplyRecoil(Vector2 aimPos, float recoilForce, float fireSpinKick) 
     weapon.Fire();
 }
 
+void Player::ApplyImpulse(Vector2 dir, float force) {
+    float magnitude = sqrtf(dir.x * dir.x + dir.y * dir.y);
+    if (magnitude > 0.0f) {
+        velocity.x += (dir.x / magnitude) * force;
+        velocity.y += (dir.y / magnitude) * force;
+    }
+}
+
 // ---- Kill-box death check (legacy isDeadChecker L421-432) ----
 
 bool Player::IsDead() const {

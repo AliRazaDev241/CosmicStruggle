@@ -1,26 +1,10 @@
 {
-  "id": "level_02",
-  "gamemode": "standard",
-  "background": "assets/art/background.png",
-  "music": "assets/audio/music/bgMusic.wav",
-  "telegraphSeconds": 1.5,
-  "spawnWindows": [
-    {
-      "startSeconds": 0,
-      "endSeconds": 15,
-      "enemyTypes": ["frog"],
-      "maxConcurrent": 1,
-      "spawnIntervalSeconds": 4.0
-    },
-    {
-      "startSeconds": 15,
-      "endSeconds": 30,
-      "enemyTypes": ["frog", "blob"],
-      "maxConcurrent": 2,
-      "spawnIntervalSeconds": 3.0
-    }
-  ],
-  "objectives": [
-    { "type": "survive_time", "surviveSeconds": 30.0 }
-  ]
+    "id": "level_02", "gamemode": "standard", "background": "assets/art/background.png", "music": "assets/audio/music/bgMusic.wav", "telegraphSeconds": 1.5,
+    "spawnWindows": [
+        { "startSeconds": 0.0, "endSeconds": 30.0, "enemyTypes": ["frog", "bouncer"], "maxConcurrent": 5, "spawnIntervalSeconds": 1.5 }
+    ],
+    "objectives": [
+        { "type": "survive_time", "surviveSeconds": 30.0 }
+    ]
 }
+

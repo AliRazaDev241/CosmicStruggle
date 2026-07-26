@@ -10,6 +10,8 @@ struct WeaponDef {
     float       recoilForce;    // impulse magnitude applied to player on fire
     float       fireSpinKick;   // degrees added to rotationAngle on fire (distinct from IDLE_SPIN_SPEED)
     std::string projectileId;   // "" = no projectile spawned (e.g. shotgun_recoil Phase 1)
+    int         projectileCount = 1;
+    float       spreadAngle = 0.0f; // degrees total spread
     std::string soundFile;      // path relative to working directory
 
     // Keyed by state name ("idle", "fire", ...).

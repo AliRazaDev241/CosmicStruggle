@@ -16,6 +16,7 @@ public:
 
     Vector2      position;
     bool         isAlive;
+    bool         isEnemy = false; // true if spawned by an enemy
     ProjectileDef def;   // value copy — safe inside std::vector
 
 private:

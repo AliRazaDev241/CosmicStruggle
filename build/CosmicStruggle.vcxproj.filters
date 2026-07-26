@@ -16,6 +16,9 @@
     <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\GameplayScene.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\SettingsScene.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\scenes\PauseOverlay.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -37,13 +40,31 @@
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Weapon.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\Animator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\SpawnSystem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\KeepDistanceBehavior.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\BounceBehavior.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\StraightCardinalBehavior.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\LockedTrajectoryBehavior.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\StraightShotAttack.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ProximityExplodeAttack.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\gamemodes\StandardMode.cpp">
@@ -53,6 +74,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\SurviveTimeObjective.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\MaxKillsObjective.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp">

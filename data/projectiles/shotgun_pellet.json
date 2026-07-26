@@ -1,0 +1,2 @@
+{ "id": "shotgun_pellet", "speed": 12.0, "drawScale": 0.7, "hitRadius": 8.0, "destructible": false, "damage": 1 }
+

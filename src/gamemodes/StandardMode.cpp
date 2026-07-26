@@ -1,6 +1,7 @@
 #include "StandardMode.hpp"
 #include "../objectives/KillCountObjective.hpp"
 #include "../objectives/SurviveTimeObjective.hpp"
+#include "../objectives/MaxKillsObjective.hpp"
 #include "../systems/CollisionSystem.hpp"
 #include "../audio/AudioManager.hpp"
 #include "../core/Constants.hpp"
@@ -25,6 +26,8 @@ void StandardMode::BuildObjectives() {
             objectives.push_back(std::make_unique<KillCountObjective>(cfg.killTarget));
         } else if (cfg.type == "survive_time") {
             objectives.push_back(std::make_unique<SurviveTimeObjective>(cfg.surviveSeconds));
+        } else if (cfg.type == "max_kills") {
+            objectives.push_back(std::make_unique<MaxKillsObjective>(cfg.maxKills));
         }
         // Future objective types registered here — zero changes elsewhere.
     }
@@ -54,7 +57,7 @@ void StandardMode::Update(float simDt, Player& player, std::vector<Projectile>& 
     if (gameOver || won) return;
 
     // Advance spawn system (moves enemies, fires new spawns, updates telegraphs).
-    spawnSystem.Update(simDt, player.position);
+    spawnSystem.Update(simDt, player.position, projectiles);
 
     auto& enemies = spawnSystem.GetEnemies();
     int killsDelta = 0;
@@ -67,20 +70,28 @@ void StandardMode::Update(float simDt, Player& player, std::vector<Projectile>& 
             continue;
         }
         bool hitSomething = false;
-        for (auto& enemy : enemies) {
-            if (!enemy.isAlive) continue;
-            if (CollisionSystem::CheckCircles(proj.position, bulletDef.hitRadius,
-                                              enemy.position, enemy.def.hitRadius)) {
-                projectiles.erase(projectiles.begin() + pi);
-                enemy.currentHealth -= bulletDef.damage;
-                if (enemy.currentHealth <= 0) {
-                    enemy.isAlive = false;
-                    ++killsDelta;
-                    ++killCount;
-                    AudioManager::PlayVariant(enemyDeathSnd);
+        
+        if (proj.isEnemy) {
+            if (CollisionSystem::CheckCircles(proj.position, proj.def.hitRadius, player.position, PLAYER_HIT_RADIUS)) {
+                gameOver = true;
+                return;
+            }
+        } else {
+            for (auto& enemy : enemies) {
+                if (!enemy.isAlive) continue;
+                if (CollisionSystem::CheckCircles(proj.position, proj.def.hitRadius,
+                                                  enemy.position, enemy.def.hitRadius)) {
+                    projectiles.erase(projectiles.begin() + pi);
+                    enemy.currentHealth -= proj.def.damage;
+                    if (enemy.currentHealth <= 0) {
+                        enemy.isAlive = false;
+                        ++killsDelta;
+                        ++killCount;
+                        AudioManager::PlayVariant(enemyDeathSnd);
+                    }
+                    hitSomething = true;
+                    break;
                 }
-                hitSomething = true;
-                break;
             }
         }
         if (hitSomething) continue;
@@ -91,8 +102,13 @@ void StandardMode::Update(float simDt, Player& player, std::vector<Projectile>& 
         if (!enemy.isAlive) continue;
         if (CollisionSystem::CheckCircles(player.position, PLAYER_HIT_RADIUS,
                                           enemy.position, enemy.def.contactRadius)) {
-            gameOver = true;
-            return;
+            if (enemy.def.contactEffect.type == "knockback") {
+                Vector2 dir = { player.position.x - enemy.position.x, player.position.y - enemy.position.y };
+                player.ApplyImpulse(dir, enemy.def.contactEffect.force);
+            } else {
+                gameOver = true;
+                return;
+            }
         }
     }
 
@@ -105,6 +121,14 @@ void StandardMode::Update(float simDt, Player& player, std::vector<Projectile>& 
     // Update objectives.
     for (auto& obj : objectives) {
         obj->Update(simDt, killsDelta);
+    }
+
+    // Failure check: any objective failed.
+    for (const auto& obj : objectives) {
+        if (obj->IsFailed()) {
+            gameOver = true;
+            return;
+        }
     }
 
     // Win check: all objectives complete.

@@ -3,6 +3,7 @@ D:\Projects\CosmicStruggle\src\core\App.cpp;D:\Projects\CosmicStruggle\build\Cos
 D:\Projects\CosmicStruggle\src\scenes\LoadingScene.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\LoadingScene.obj
 D:\Projects\CosmicStruggle\src\scenes\MenuScene.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\MenuScene.obj
 D:\Projects\CosmicStruggle\src\scenes\GameplayScene.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\GameplayScene.obj
+D:\Projects\CosmicStruggle\src\scenes\SettingsScene.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\SettingsScene.obj
 D:\Projects\CosmicStruggle\src\scenes\PauseOverlay.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\PauseOverlay.obj
 D:\Projects\CosmicStruggle\src\scenes\DebugMenuOverlay.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\DebugMenuOverlay.obj
 D:\Projects\CosmicStruggle\src\systems\CameraSystem.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\CameraSystem.obj
@@ -10,7 +11,18 @@ D:\Projects\CosmicStruggle\src\entities\Player.cpp;D:\Projects\CosmicStruggle\bu
 D:\Projects\CosmicStruggle\src\entities\Projectile.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\Projectile.obj
 D:\Projects\CosmicStruggle\src\entities\Enemy.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\Enemy.obj
 D:\Projects\CosmicStruggle\src\entities\Weapon.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\Weapon.obj
-D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\ChaseBehavior.obj
 D:\Projects\CosmicStruggle\src\systems\Animator.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\Animator.obj
+D:\Projects\CosmicStruggle\src\systems\SpawnSystem.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\SpawnSystem.obj
+D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\ChaseBehavior.obj
+D:\Projects\CosmicStruggle\src\behaviors\KeepDistanceBehavior.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\KeepDistanceBehavior.obj
+D:\Projects\CosmicStruggle\src\behaviors\BounceBehavior.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\BounceBehavior.obj
+D:\Projects\CosmicStruggle\src\behaviors\StraightCardinalBehavior.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\StraightCardinalBehavior.obj
+D:\Projects\CosmicStruggle\src\behaviors\LockedTrajectoryBehavior.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\LockedTrajectoryBehavior.obj
+D:\Projects\CosmicStruggle\src\behaviors\StraightShotAttack.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\StraightShotAttack.obj
+D:\Projects\CosmicStruggle\src\behaviors\ProximityExplodeAttack.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\ProximityExplodeAttack.obj
+D:\Projects\CosmicStruggle\src\gamemodes\StandardMode.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\StandardMode.obj
+D:\Projects\CosmicStruggle\src\objectives\KillCountObjective.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\KillCountObjective.obj
+D:\Projects\CosmicStruggle\src\objectives\SurviveTimeObjective.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\SurviveTimeObjective.obj
+D:\Projects\CosmicStruggle\src\objectives\MaxKillsObjective.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\MaxKillsObjective.obj
 D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\AudioManager.obj
 D:\Projects\CosmicStruggle\src\platform\MouseKeyboardInput.cpp;D:\Projects\CosmicStruggle\build\CosmicStruggle.dir\Release\MouseKeyboardInput.obj

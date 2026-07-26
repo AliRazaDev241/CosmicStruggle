@@ -3,12 +3,15 @@
 
 // ---- Construction ----
 
-Enemy::Enemy(const EnemyDef& def, Vector2 position, IMovementBehavior* behavior)
+Enemy::Enemy(const EnemyDef& def, Vector2 position, IMovementBehavior* behavior, IAttackBehavior* attackBehavior)
     : isAlive(false) // starts dead; caller must call Respawn() to activate
     , currentHealth(def.health)
     , position(position)
     , def(def)
     , behavior(behavior)
+    , attackBehavior(attackBehavior)
+    , movementState({0.0f, 0.0f})
+    , attackCooldown(0.0f)
 {
     // If the def has an "idle" clip, prime the animator now.
     // Respawn() will call SetState again (resetting to frame 0), so this is just
@@ -25,6 +28,8 @@ void Enemy::Respawn(Vector2 pos) {
     isAlive       = true;
     currentHealth = def.health; // reset HP so a previously-killed enemy starts fresh
     rotationAngle = 0.0f;       // reset cosmetic spin
+    movementState = {0.0f, 0.0f};
+    attackCooldown = 0.0f;
     // Always reset animator to idle from frame 0 — never resume a prior state.
     if (def.animations.count("idle")) {
         animator.SetState("idle", def.animations.at("idle"));
@@ -33,10 +38,13 @@ void Enemy::Respawn(Vector2 pos) {
 
 // ---- Update ----
 
-void Enemy::Update(Vector2 playerPos, float dt, float tickSpeed) {
+void Enemy::Update(Vector2 playerPos, float dt, float tickSpeed, std::vector<Projectile>& projectiles) {
     animator.Update(dt);
     if (behavior) {
-        behavior->Update(position, playerPos, def.speed, tickSpeed);
+        behavior->Update(position, playerPos, def.speed, tickSpeed, movementState);
+    }
+    if (attackBehavior) {
+        attackBehavior->Update(*this, playerPos, dt, projectiles);
     }
 }
 

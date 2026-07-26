@@ -14,6 +14,9 @@ PauseOverlay::Result PauseOverlay::Update(const IInputProvider& input) {
         if (CheckCollisionPointRec(aimPos, resumeBtn)) {
             return Result::Resume;
         }
+        if (CheckCollisionPointRec(aimPos, optionsBtn)) {
+            return Result::Settings;
+        }
         if (CheckCollisionPointRec(aimPos, quitBtn)) {
             return Result::Quit;
         }
@@ -35,11 +38,11 @@ void PauseOverlay::Draw() {
     int resumeSize = MeasureText("RESUME", 30);
     DrawText("RESUME", resumeBtn.x + resumeBtn.width / 2 - resumeSize / 2, resumeBtn.y + 15, 30, WHITE);
     
-    // Options Stub
+    // Options Button
     Rectangle optionsBtn = { GameConstants::SCREEN_WIDTH / 2.0f - 100, GameConstants::SCREEN_HEIGHT / 2.0f + 20, 200, 60 };
-    DrawRectangleRec(optionsBtn, GRAY);
+    DrawRectangleRec(optionsBtn, DARKGRAY);
     int optionsSize = MeasureText("OPTIONS", 30);
-    DrawText("OPTIONS", optionsBtn.x + optionsBtn.width / 2 - optionsSize / 2, optionsBtn.y + 15, 30, LIGHTGRAY);
+    DrawText("OPTIONS", optionsBtn.x + optionsBtn.width / 2 - optionsSize / 2, optionsBtn.y + 15, 30, WHITE);
     
     // Quit Button
     Rectangle quitBtn = { GameConstants::SCREEN_WIDTH / 2.0f - 100, GameConstants::SCREEN_HEIGHT / 2.0f + 100, 200, 60 };

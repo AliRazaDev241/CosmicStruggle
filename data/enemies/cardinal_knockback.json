@@ -1,0 +1,2 @@
+{ "id": "cardinal_knockback", "health": 2, "speed": 4.0, "drawSize": 64.0, "hitRadius": 32.0, "contactRadius": 32.0, "contactDamage": 1, "movementBehavior": "straight_cardinal", "contactEffect": { "type": "knockback", "force": 8.0 } }
+
