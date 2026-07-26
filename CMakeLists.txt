@@ -37,6 +37,10 @@ add_executable(${PROJECT_NAME}
     src/entities/Weapon.cpp
     src/behaviors/ChaseBehavior.cpp
     src/systems/Animator.cpp
+    src/systems/SpawnSystem.cpp
+    src/gamemodes/StandardMode.cpp
+    src/objectives/KillCountObjective.cpp
+    src/objectives/SurviveTimeObjective.cpp
     src/audio/AudioManager.cpp
     src/platform/MouseKeyboardInput.cpp
 )

@@ -24,6 +24,7 @@ void Enemy::Respawn(Vector2 pos) {
     position      = pos;
     isAlive       = true;
     currentHealth = def.health; // reset HP so a previously-killed enemy starts fresh
+    rotationAngle = 0.0f;       // reset cosmetic spin
     // Always reset animator to idle from frame 0 — never resume a prior state.
     if (def.animations.count("idle")) {
         animator.SetState("idle", def.animations.at("idle"));

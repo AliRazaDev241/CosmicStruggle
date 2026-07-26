@@ -27,6 +27,7 @@ public:
     bool     isAlive;
     int      currentHealth; // runtime; reset to def.health on Respawn()
     Vector2  position;
+    float    rotationAngle = 0.0f; // cosmetic spin, advanced by SpawnSystem per frame
     EnemyDef def; // value copy
 
 private:

@@ -1,101 +1,34 @@
 #include "GameplayScene.hpp"
 #include "../core/Constants.hpp"
 #include "../core/DebugConfig.hpp"
-#include "../systems/CollisionSystem.hpp"
 #include "../audio/AudioManager.hpp"
 #include "../platform/IInputProvider.hpp"
+#include "../data/DataLoader.hpp"
 
-#include <nlohmann/json.hpp>
-#include <fstream>
-#include <string>
+#include <raylib.h>
 #include <cstdlib>
 #include <ctime>
 #include <cmath>
+#include <string>
 
-using json = nlohmann::json;
 using namespace GameConstants;
 
+// ---- Helpers (file-local) ----
+
 namespace {
-
-std::unordered_map<std::string, AnimationClip> ParseAnimations(const json& j) {
-    std::unordered_map<std::string, AnimationClip> clips;
-    if (!j.contains("animations")) return clips;
-    for (auto& [key, val] : j["animations"].items()) {
-        AnimationClip clip;
-        clip.folder               = val["folder"].get<std::string>();
-        clip.frameCount           = val["frameCount"].get<int>();
-        clip.frameDurationSeconds = val["frameDurationSeconds"].get<float>();
-        clip.loop                 = val["loop"].get<bool>();
-        clips[key]                = clip;
-    }
-    return clips;
-}
-
-WeaponDef LoadWeaponDef(const std::string& path) {
-    std::ifstream f(path);
-    json j = json::parse(f);
-    WeaponDef def;
-    def.id            = j["id"].get<std::string>();
-    def.recoilForce   = j["recoilForce"].get<float>();
-    def.fireSpinKick  = j["fireSpinKick"].get<float>();
-    def.projectileId  = j["projectileId"].get<std::string>();
-    def.soundFile     = j["soundFile"].get<std::string>();
-    def.animations    = ParseAnimations(j);
-    return def;
-}
-
-ProjectileDef LoadProjectileDef(const std::string& path) {
-    std::ifstream f(path);
-    json j = json::parse(f);
-    ProjectileDef def;
-    def.id           = j["id"].get<std::string>();
-    def.speed        = j["speed"].get<float>();
-    def.drawScale    = j["drawScale"].get<float>();
-    def.hitRadius    = j["hitRadius"].get<float>();
-    def.destructible = j["destructible"].get<bool>();
-    def.damage       = j.value("damage", 1);
-    return def;
-}
-
-EnemyDef LoadEnemyDef(const std::string& path) {
-    std::ifstream f(path);
-    json j = json::parse(f);
-    EnemyDef def;
-    def.id               = j["id"].get<std::string>();
-    def.health           = j["health"].get<int>();
-    def.speed            = j["speed"].get<float>();
-    def.drawSize         = j["drawSize"].get<float>();
-    def.hitRadius        = j["hitRadius"].get<float>();
-    def.contactRadius    = j["contactRadius"].get<float>();
-    def.contactDamage    = j["contactDamage"].get<int>();
-    def.rotationSpeed    = j["rotationSpeed"].get<float>();
-    def.movementBehavior = j["movementBehavior"].get<std::string>();
-    def.animations       = ParseAnimations(j);
-    return def;
-}
 
 float AngleToPoint(Vector2 from, Vector2 to) {
     return atan2f(to.y - from.y, to.x - from.x) * (180.0f / PI);
 }
 
-Vector2 GenerateOffScreenPosition() {
-    srand((unsigned int)time(0));
-    int side = rand() % 3;
-    switch (side) {
-        case 0: return { -50.0f,                         (float)(rand() % SCREEN_HEIGHT) };
-        case 1: return { (float)(SCREEN_WIDTH + 50),     (float)(rand() % SCREEN_HEIGHT) };
-        case 2: return { (float)(rand() % SCREEN_WIDTH),  -50.0f                         };
-    }
-    return { -50.0f, 0.0f };
-}
-
 } // namespace
 
-GameplayScene::GameplayScene() 
-    : activeEnemy(nullptr), revolverShot(false), gameOver(false), isDead(false), 
-      alpha(0.0f), enemyRotAngle(0.0f), killCount(0), isPaused(false) {
-    
-    // Sounds
+// ---- Construction / destruction ----
+
+GameplayScene::GameplayScene() {
+    srand((unsigned int)time(0));
+
+    // Sounds.
     bgMusic        = LoadSound("assets/audio/music/bgMusic.wav");   SetSoundVolume(bgMusic,        0.45f);
     deathSound     = LoadSound("assets/audio/sfx/deathSound.wav");  SetSoundVolume(deathSound,     0.6f);
     shotgunSound   = LoadSound("assets/audio/sfx/shotgun.wav");     SetSoundVolume(shotgunSound,   0.25f);
@@ -103,20 +36,25 @@ GameplayScene::GameplayScene()
     enemyDeathSnd  = LoadSound("assets/audio/sfx/enemyDeath.wav");  SetSoundVolume(enemyDeathSnd,  0.4f);
     playerDeathSnd = LoadSound("assets/audio/sfx/playerDeath.wav"); SetSoundVolume(playerDeathSnd, 0.8f);
 
+    // Textures.
     backgroundTex = LoadTexture("assets/art/background.png");
-    bulletTex = LoadTexture("assets/art/projectiles/pistol_bullet.png");
+    bulletTex     = LoadTexture("assets/art/projectiles/pistol_bullet.png");
 
-    pistolDef   = LoadWeaponDef("data/weapons/pistol.json");
-    shotgunDef  = LoadWeaponDef("data/weapons/shotgun_recoil.json");
-    bulletDef   = LoadProjectileDef("data/projectiles/pistol_bullet.json");
-    frogDef     = LoadEnemyDef("data/enemies/frog.json");
-    blobDef     = LoadEnemyDef("data/enemies/blob.json");
+    // Defs — weapons/projectile still needed for player recoil + projectile spawning.
+    pistolDef  = DataLoader::LoadWeaponDef("data/weapons/pistol.json");
+    shotgunDef = DataLoader::LoadWeaponDef("data/weapons/shotgun_recoil.json");
+    bulletDef  = DataLoader::LoadProjectileDef("data/projectiles/pistol_bullet.json");
 
-    player = std::make_unique<Player>(Vector2{ (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f }, pistolDef);
-    frogEnemy = std::make_unique<Enemy>(frogDef, Vector2{ 50.0f, 50.0f }, &chaseBehavior);
-    blobEnemy = std::make_unique<Enemy>(blobDef, Vector2{ 50.0f, 50.0f }, &chaseBehavior);
+    // Level (Phase 3: hardcoded to level_01 — level-select is Phase 5).
+    levelDef = DataLoader::LoadLevelDef("data/levels/world_01/level_02.json");
 
+    // Player (spawned at centre of screen).
+    player = std::make_unique<Player>(
+        Vector2{ (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f },
+        pistolDef);
 
+    // StandardMode receives a non-owning ref to levelDef and a copy of enemyDeathSnd.
+    gameMode = std::make_unique<StandardMode>(levelDef, bulletDef, enemyDeathSnd);
 }
 
 GameplayScene::~GameplayScene() {
@@ -130,11 +68,10 @@ GameplayScene::~GameplayScene() {
     UnloadSound(playerDeathSnd);
 }
 
+// ---- Lifecycle ----
+
 void GameplayScene::OnEnter() {
     ResetGame();
-    if (!IsSoundPlaying(bgMusic)) {
-        PlaySound(bgMusic);
-    }
 }
 
 void GameplayScene::OnExit() {
@@ -142,37 +79,37 @@ void GameplayScene::OnExit() {
 }
 
 void GameplayScene::ResetGame() {
-    gameOver             = false;
-    isDead               = false;
-    killCount            = 0;
-    player->position      = { (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f };
-    player->velocity      = { 0.0f, 0.0f };
+    player->position     = { (float)SCREEN_WIDTH / 2.0f, (float)SCREEN_HEIGHT / 2.0f - 120.0f };
+    player->velocity     = { 0.0f, 0.0f };
     player->rotationAngle = 0.0f;
-    alpha                = 0.0f;
-    StopSound(deathSound);
-    frogEnemy->isAlive = false;
-    blobEnemy->isAlive = false;
-    activeEnemy       = nullptr;
-    player->weapon.Reset();
+    alpha     = 0.0f;
+    isDead    = false;
+    hasWon    = false;
+    isPaused  = false;
     projectiles.clear();
-    revolverShot = false;
-    isPaused = false;
+    player->weapon.Reset();
+    StopSound(deathSound);
+
+    gameMode->Reset();
+
+    if (!IsSoundPlaying(bgMusic)) PlaySound(bgMusic);
 }
 
-SceneType GameplayScene::Update(float dt, const IInputProvider& input) {
+// ---- Update ----
 
+SceneType GameplayScene::Update(float dt, const IInputProvider& input) {
 #ifdef DEBUG_TOOLS_ENABLED
-    float simDt = dt * DebugConfig::TICK_SPEED;
+    float simDt    = dt * DebugConfig::TICK_SPEED;
     float tickSpeed = DebugConfig::TICK_SPEED;
 #else
-    float simDt = dt;
+    float simDt    = dt;
     float tickSpeed = 1.0f;
 #endif
 
+    // Pause.
     if (IsKeyPressed(KEY_ESCAPE)) {
         isPaused = !isPaused;
     }
-
     if (isPaused) {
         PauseOverlay::Result res = pauseOverlay.Update(input);
         if (res == PauseOverlay::Result::Resume) {
@@ -183,26 +120,23 @@ SceneType GameplayScene::Update(float dt, const IInputProvider& input) {
         return SceneType::None;
     }
 
-    if (gameOver && IsKeyPressed(KEY_R)) {
+    // Retry after game over or win.
+    if ((gameMode->IsGameOver() || gameMode->IsWon()) && IsKeyPressed(KEY_R)) {
         ResetGame();
+        return SceneType::None;
     }
 
-    if (activeEnemy == nullptr || !activeEnemy->isAlive) {
-        activeEnemy = (rand() % 2 == 0) ? frogEnemy.get() : blobEnemy.get();
-        activeEnemy->Respawn(GenerateOffScreenPosition());
-    }
-
-    if (!gameOver) {
+    // Player input — only when gameplay is running.
+    const bool gameActive = !gameMode->IsGameOver() && !gameMode->IsWon();
+    if (gameActive) {
         Vector2 aimPos = input.GetAimPosition();
         currentAngleToMouse = AngleToPoint(player->position, aimPos);
 
         if (input.IsPrimaryFirePressed()) {
-            revolverShot = true;
             projectiles.emplace_back(
                 Vector2{ player->position.x + 10.0f, player->position.y + 10.0f },
                 currentAngleToMouse,
-                bulletDef
-            );
+                bulletDef);
             player->ApplyRecoil(aimPos, pistolDef.recoilForce, pistolDef.fireSpinKick);
             AudioManager::PlayVariant(revolverSound);
         }
@@ -213,106 +147,89 @@ SceneType GameplayScene::Update(float dt, const IInputProvider& input) {
         }
     }
 
+    // Player physics (spin always runs; movement only when alive).
     player->UpdateSpin(tickSpeed);
-
-    if (activeEnemy && activeEnemy->isAlive) {
-        activeEnemy->Update(player->position, simDt, tickSpeed);
-    }
-
-    if (!gameOver) {
-        if (activeEnemy) {
-            enemyRotAngle += activeEnemy->def.rotationSpeed * tickSpeed;
-        } else {
-            enemyRotAngle += frogDef.rotationSpeed * tickSpeed;
-        }
-
+    if (gameActive) {
         player->Update(simDt, tickSpeed, 1.0f);
 
-        if (!IsSoundPlaying(bgMusic)) {
-            PlaySound(bgMusic);
-        }
+        if (!IsSoundPlaying(bgMusic)) PlaySound(bgMusic);
+    }
 
-        bool borderDeath = player->IsDead();
-        bool enemyContact = activeEnemy && activeEnemy->isAlive &&
-            CollisionSystem::CheckCircles(player->position, PLAYER_HIT_RADIUS,
-                                          activeEnemy->position, activeEnemy->def.contactRadius);
-
-        if (borderDeath || enemyContact) {
-            if (enemyContact) {
-                PlaySound(playerDeathSnd);
-            }
-            gameOver = true;
+    // Update projectile positions.
+    for (int i = (int)projectiles.size() - 1; i >= 0; --i) {
+        Projectile& proj = projectiles[i];
+        if (proj.isAlive) {
+            proj.Update(tickSpeed);
+        } else {
+            projectiles.erase(projectiles.begin() + i);
         }
-    } else if (!isDead) {
+    }
+
+    // Gamemode update (spawning, collisions, objectives).
+    if (gameActive) {
+        gameMode->Update(simDt, *player, projectiles);
+    }
+
+    // React to game-over / win on the first frame they become true.
+    if (gameMode->IsGameOver() && !isDead) {
         isDead = true;
         StopSound(bgMusic);
         PlaySound(deathSound);
     }
 
-    for (int i = (int)projectiles.size() - 1; i >= 0; i--) {
-        Projectile& proj = projectiles[i];
-        if (proj.isAlive && !gameOver && revolverShot) {
-            proj.Update(tickSpeed);
-
-            if (activeEnemy && activeEnemy->isAlive &&
-                CollisionSystem::CheckCircles(proj.position, bulletDef.hitRadius,
-                                              activeEnemy->position, activeEnemy->def.hitRadius)) {
-                projectiles.erase(projectiles.begin() + i);
-                activeEnemy->currentHealth -= bulletDef.damage;
-                if (activeEnemy->currentHealth <= 0) {
-                    killCount++;
-                    activeEnemy->isAlive = false;
-                    activeEnemy = nullptr;
-                    AudioManager::PlayVariant(enemyDeathSnd);
-                }
-                continue;
-            }
-        } else if (!proj.isAlive) {
-            projectiles.erase(projectiles.begin() + i);
-        }
+    if (gameMode->IsWon() && !hasWon) {
+        hasWon = true;
+        StopSound(bgMusic);
+        // Win sound could be added here in Phase 4 as a data-driven audio asset.
     }
 
     return SceneType::None;
 }
 
+// ---- Draw ----
+
 void GameplayScene::Draw() {
-    ClearBackground(WHITE);
+    ClearBackground(BLACK);
     DrawTexture(backgroundTex, 0, 0, WHITE);
 
+    // Projectiles.
+    for (const auto& proj : projectiles) {
+        if (proj.isAlive) proj.Draw(bulletTex);
+    }
 
+    // Enemies, telegraphs, and HUD (objective status) — delegated to StandardMode.
+    gameMode->Draw();
 
-    std::string killCountText = "Kills: " + std::to_string(killCount);
-    DrawText(killCountText.c_str(), SCREEN_WIDTH - 200, 50, 35, WHITE);
+    // Player.
+    player->Draw(currentAngleToMouse);
 
-    if (gameOver) {
+    // Win overlay.
+    if (gameMode->IsWon()) {
+        Color fadedGreen = { 30, 180, 60, 230 };
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.65f));
+        DrawText("Level Clear!",     SCREEN_WIDTH / 2 - 190, SCREEN_HEIGHT / 2 - 60, 80, fadedGreen);
+        DrawText(("Kills: " + std::to_string(gameMode->GetKillCount())).c_str(),
+                 SCREEN_WIDTH / 2 - 60, SCREEN_HEIGHT / 2 + 50, 30, WHITE);
+        DrawText("Press R to Play Again",
+                 SCREEN_WIDTH / 2 - 155, SCREEN_HEIGHT / 2 + 120, 25, LIGHTGRAY);
+        DrawText("Press ESC to Pause / Quit",
+                 SCREEN_WIDTH / 2 - 175, SCREEN_HEIGHT / 2 + 155, 25, LIGHTGRAY);
+    }
+
+    // Game-over overlay.
+    if (gameMode->IsGameOver()) {
         alpha += 3.0f;
         if (alpha > 255.0f) alpha = 255.0f;
-        Color fadedBlack = Fade(BLACK, alpha / 255.0f);
-        Color fadedRed   = Fade({ 149, 9, 9, 255 }, alpha / 255.0f);
+        Color fadedBlack = Fade(BLACK,           alpha / 255.0f);
+        Color fadedRed   = Fade({149, 9, 9, 255}, alpha / 255.0f);
         DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, fadedBlack);
-        DrawText("You Died",          SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 80,  100, fadedRed);
-        DrawText("Git Gud",           SCREEN_WIDTH / 2 - 60,  SCREEN_HEIGHT / 2 + 80,  35,  fadedRed);
-        DrawText("Press R to Retry",  SCREEN_WIDTH / 2 - 105, SCREEN_HEIGHT / 2 + 180, 25,  fadedRed);
-        DrawText(killCountText.c_str(), SCREEN_WIDTH - 200,   50,                       35,  fadedRed);
+        DrawText("You Died",         SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 80,  100, fadedRed);
+        DrawText("Git Gud",          SCREEN_WIDTH / 2 - 60,  SCREEN_HEIGHT / 2 + 80,  35,  fadedRed);
+        DrawText("Press R to Retry", SCREEN_WIDTH / 2 - 105, SCREEN_HEIGHT / 2 + 180, 25,  fadedRed);
     }
 
-    for (auto& proj : projectiles) {
-        if (proj.isAlive && !gameOver && revolverShot) {
-            proj.Draw(bulletTex);
-        }
-    }
-
-    if (!gameOver) {
-        if (activeEnemy && activeEnemy->isAlive) {
-            activeEnemy->Draw(enemyRotAngle);
-        }
-
-        player->Draw(currentAngleToMouse);
-    }
-
+    // Pause overlay (on top of everything).
     if (isPaused) {
         pauseOverlay.Draw();
     }
-
-
 }

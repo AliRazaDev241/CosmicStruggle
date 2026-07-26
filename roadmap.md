@@ -45,6 +45,7 @@ Rule: don't start a phase until the previous one is genuinely done and the game 
 - [ ] `MaxKillsObjective`, `ReachEndObjective` if used by MVP levels.
 - [ ] 5 levels, 1 world, Standard gamemode only.
 - [ ] Settings scene: audio channels only (resolution/fps can wait for Phase 7).
+- [ ] **Not this phase, backlog note:** interactive menu background (player drifting behind menu buttons, invincible, no gravity, soft boundary collision) — design documented in `prd.md` §3. Pick this up as a polish item once the MVP checkpoint below is confirmed fun, not before. Requires `Player` `invincible`/`gravityEnabled` flags and a soft-boundary collision mode, neither of which exist yet.
 - [ ] **Checkpoint: this is the MVP from PRD §11. Playtest it — with yourself and at least one other person — before continuing. If the core loop isn't fun here, fix that before adding scope, not after.**
 
 ## Phase 5 — World/Level selectors + progression shell
@@ -61,12 +62,14 @@ Rule: don't start a phase until the previous one is genuinely done and the game 
 - [ ] Runner mode.
 - [ ] Defend mode.
 - [ ] Survivors/Endless mode (largest scope item — do last, after the others have proven the pattern).
+  - **Pre-requisite:** re-verify `SpawnSystem` pool trim behaviour at 20+ minute session length before implementing. Phase 3 trim logic removes dead instances on window transition (keeps ≤ 2 buffer per type); confirm this is sufficient for Survivors' unbounded wave escalation, or replace with an explicit pool-size cap before this mode is built.
 
 ## Phase 7 — Meta systems
 
 - [ ] Currency, Shop scene, weapon/skin purchases.
 - [ ] Secondary weapons + abilities (Windows-only, gated via `PlatformCapabilities`).
-- [ ] Resolution + FPS settings (Windows).
+- [ ] Resolution + FPS settings (Windows) — extends the Phase 4 audio-only Settings scene with resolution, FPS cap, and VSync controls. Requires `economy/Settings.hpp/.cpp` persistence (built in Phase 5) to already be in place.
+- [ ] Mobile settings content — undecided until Android work is closer; resolution/FPS concepts don't apply on a fixed device screen, so this needs its own design pass rather than reusing the Windows settings screen as-is.
 - [ ] Report-a-bug flow (even if it's just "open a form URL" or writes a local log to send manually).
 
 ## Phase 8 — Android

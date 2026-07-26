@@ -50,6 +50,8 @@ Loading Screen ──▶ Main Menu
 ```
 
 - **Loading screen** is reusable — triggered on app launch and on any level launch, for a consistent transition.
+
+**Menu background (design note, not yet implemented — target Phase 4+ polish, after MVP core loop is confirmed):** the player character spawns at a random position inside an invisible zone near the center of the menu screen (excluding button areas), drifting freely — no gravity, invincible, and colliding solidly against the screen boundary (bounces/stays inside) rather than triggering death like in real gameplay. Clicking anywhere outside the buttons fires the currently equipped weapon for visual flavor, with no score/enemies involved. Requires: `Player` gains `invincible` and `gravityEnabled` toggles (reusable later for real gameplay i-frames or other invincibility needs, not menu-only), and a "soft boundary" collision mode distinct from the kill-border logic used in real levels.
 - **World Selector**: horizontally scrollable, one planet per world. Planet 1 unlocked by default; each subsequent planet unlocks when the previous is cleared (definition of "cleared" = TBD, see Open Questions).
 - **Level Selector**: horizontally scrollable per world, ~20 levels per world. Each level has its own gamemode + objective(s) + enemy roster.
 - Both World Selector and Level Selector show: currency (top right), Shop button, Settings button, Difficulty Selector.

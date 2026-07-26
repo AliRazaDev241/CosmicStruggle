@@ -382,6 +382,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\entities\Weapon.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\behaviors\ChaseBehavior.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\Animator.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\SpawnSystem.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\gamemodes\StandardMode.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\KillCountObjective.cpp" />
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\SurviveTimeObjective.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp" />
     <ClCompile Include="D:\Projects\CosmicStruggle\src\platform\MouseKeyboardInput.cpp" />
   </ItemGroup>

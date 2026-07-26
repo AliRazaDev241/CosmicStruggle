@@ -43,6 +43,18 @@
     <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\Animator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\systems\SpawnSystem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\gamemodes\StandardMode.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\KillCountObjective.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Projects\CosmicStruggle\src\objectives\SurviveTimeObjective.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="D:\Projects\CosmicStruggle\src\audio\AudioManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
